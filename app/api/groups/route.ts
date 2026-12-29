@@ -3,14 +3,32 @@ import { requireUser } from '@/lib/auth';
 import { jsonError, jsonOk, AppError } from '@/lib/http';
 import { canManageAcademics } from '@/lib/permissions';
 import { sequentialCode } from '@/lib/ids';
+import { publicUserSelect } from '@/lib/safe-user';
+import { isStaff } from '@/lib/permissions';
 
 export async function GET() {
   try {
     const user = await requireUser();
-    const where = user.role === 'TEACHER' ? { teacherId: user.id } : {};
+    const where =
+      user.role === 'TEACHER'
+        ? { teacherId: user.id }
+        : user.role === 'STUDENT'
+          ? { enrollments: { some: { student: { userId: user.id }, status: 'ACTIVE' as const } } }
+          : user.role === 'PARENT'
+            ? { enrollments: { some: { student: { parentLinks: { some: { isVerified: true, parent: { userId: user.id } } } } } } }
+            : isStaff(user.role) || user.role === 'ACADEMIC_SUPERVISOR'
+              ? {}
+              : { id: '__none__' };
     const groups = await prisma.learningGroup.findMany({
       where,
-      include: { teacher: true, program: true, learningLevel: true, enrollments: { include: { student: { include: { user: true } } } }, schedules: true, videoRooms: true },
+      include: {
+        teacher: { select: publicUserSelect },
+        program: true,
+        learningLevel: true,
+        enrollments: { include: { student: { include: { user: { select: publicUserSelect } } } } },
+        schedules: true,
+        videoRooms: true,
+      },
       orderBy: { createdAt: 'desc' },
     });
     return jsonOk({ groups });

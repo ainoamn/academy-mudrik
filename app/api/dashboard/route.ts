@@ -2,6 +2,7 @@ import { prisma } from '@/lib/prisma';
 import { requireUser } from '@/lib/auth';
 import { jsonError, jsonOk } from '@/lib/http';
 import { getParentChildren } from '@/lib/access';
+import { publicUserSelect } from '@/lib/safe-user';
 
 export async function GET() {
   try {
@@ -31,7 +32,7 @@ export async function GET() {
     if (user.role === 'TEACHER') {
       const groups = await prisma.learningGroup.findMany({
         where: { teacherId: user.id },
-        include: { enrollments: { include: { student: { include: { user: true } } } }, sessions: { orderBy: { scheduledAt: 'desc' }, take: 5, include: { attendance: true } } },
+        include: { enrollments: { include: { student: { include: { user: { select: publicUserSelect } } } } }, sessions: { orderBy: { scheduledAt: 'desc' }, take: 5, include: { attendance: true } } },
       });
       const studentCount = new Set(groups.flatMap((g) => g.enrollments.map((e) => e.studentId))).size;
       const todaySession = groups.flatMap((g) => g.sessions)[0];
@@ -43,7 +44,7 @@ export async function GET() {
       prisma.teacherProfile.count(),
       prisma.learningGroup.count({ where: { status: 'ACTIVE' } }),
       prisma.enrollmentRequest.findMany({ where: { status: { in: ['NEW', 'UNDER_REVIEW'] } }, include: { program: true }, orderBy: { submittedAt: 'desc' }, take: 20 }),
-      prisma.payment.findMany({ orderBy: { createdAt: 'desc' }, take: 20, include: { student: { include: { user: true } }, invoice: true } }),
+      prisma.payment.findMany({ orderBy: { createdAt: 'desc' }, take: 20, include: { student: { include: { user: { select: publicUserSelect } } }, invoice: true } }),
       prisma.rewardEvent.count(),
     ]);
     return jsonOk({

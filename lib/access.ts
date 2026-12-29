@@ -2,12 +2,13 @@ import { prisma } from './prisma';
 import { AppError } from './http';
 import { SessionUser } from './auth';
 import { canManageAcademics, canManageFinance, isStaff } from './permissions';
+import { publicUserSelect } from './safe-user';
 
 export async function getStudentForUser(user: SessionUser) {
   if (user.role !== 'STUDENT') throw new AppError(403, 'FORBIDDEN', 'هذه العملية خاصة بالطالب.');
   const student = await prisma.studentProfile.findUnique({
     where: { userId: user.id },
-    include: { user: true, currentLevel: true, requestedLevel: true },
+    include: { user: { select: { ...publicUserSelect, phone: true, email: true } }, currentLevel: true, requestedLevel: true },
   });
   if (!student) throw new AppError(404, 'STUDENT_NOT_FOUND', 'ملف الطالب غير موجود.');
   return student;
@@ -25,9 +26,9 @@ export async function getParentChildren(user: SessionUser) {
         include: {
           student: {
             include: {
-              user: true,
+              user: { select: publicUserSelect },
               currentLevel: true,
-              enrollments: { include: { group: { include: { teacher: true, schedules: true } } } },
+              enrollments: { include: { group: { include: { teacher: { select: publicUserSelect }, schedules: true } } } },
             },
           },
         },

@@ -2,6 +2,7 @@ import { requireUser } from '@/lib/auth';
 import { getStudentForUser } from '@/lib/access';
 import { prisma } from '@/lib/prisma';
 import { jsonError, jsonOk } from '@/lib/http';
+import { publicUserSelect } from '@/lib/safe-user';
 
 export async function GET() {
   try {
@@ -13,7 +14,7 @@ export async function GET() {
       prisma.rewardEvent.findMany({ where: { studentId: student.id }, orderBy: { awardedAt: 'desc' } }),
       prisma.enrollment.findMany({
         where: { studentId: student.id, status: 'ACTIVE' },
-        include: { group: { include: { teacher: true, schedules: true, videoRooms: true, program: true, learningLevel: true, enrollments: true } } },
+        include: { group: { include: { teacher: { select: publicUserSelect }, schedules: true, videoRooms: true, program: true, learningLevel: true, enrollments: true } } },
       }),
       prisma.memorizationPlan.findFirst({ where: { studentId: student.id }, orderBy: { weekStart: 'desc' } }),
       prisma.assessment.findMany({ where: { studentId: student.id, isPublished: true }, orderBy: { assessedAt: 'desc' }, take: 10 }),

@@ -4,13 +4,14 @@ import { prisma } from '@/lib/prisma';
 import { hashPassword } from '@/lib/crypto';
 import { studentCode } from '@/lib/ids';
 import { normalizePhone } from '@/lib/auth';
+import { publicUserSelect } from '@/lib/safe-user';
 
 export async function GET() {
   try {
     const user = await requireUser(['PARENT']);
     const parent = await prisma.parentProfile.findUnique({
       where: { userId: user.id },
-      include: { children: { include: { student: { include: { user: true, currentLevel: true, enrollments: { include: { group: true } } } } } } },
+      include: { children: { include: { student: { include: { user: { select: publicUserSelect }, currentLevel: true, enrollments: { include: { group: true } } } } } } },
     });
     return jsonOk({ children: parent?.children ?? [] });
   } catch (error) {

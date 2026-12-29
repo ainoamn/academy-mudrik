@@ -4,6 +4,7 @@ import { assertTeacherOwnsGroup } from '@/lib/access';
 import { jsonError, jsonOk, AppError } from '@/lib/http';
 import { parseBody, attendanceSchema } from '@/lib/validation';
 import { notifyUser } from '@/lib/notifications';
+import { publicUserSelect } from '@/lib/safe-user';
 
 export async function GET(request: Request) {
   try {
@@ -12,7 +13,7 @@ export async function GET(request: Request) {
     if (!sessionId) {
       const sessions = await prisma.learningSession.findMany({
         where: user.role === 'TEACHER' ? { teacherId: user.id } : {},
-        include: { group: { include: { enrollments: { include: { student: { include: { user: true } } } } } }, attendance: true },
+        include: { group: { include: { enrollments: { include: { student: { include: { user: { select: publicUserSelect } } } } } } }, attendance: true },
         orderBy: { scheduledAt: 'desc' },
         take: 20,
       });
@@ -20,7 +21,7 @@ export async function GET(request: Request) {
     }
     const session = await prisma.learningSession.findUnique({
       where: { id: sessionId },
-      include: { group: { include: { enrollments: { include: { student: { include: { user: true } } } } } }, attendance: true },
+      include: { group: { include: { enrollments: { include: { student: { include: { user: { select: publicUserSelect } } } } } } }, attendance: true },
     });
     if (!session) throw new AppError(404, 'NOT_FOUND', 'الحصة غير موجودة.');
     await assertTeacherOwnsGroup(user, session.groupId);

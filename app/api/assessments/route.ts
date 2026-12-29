@@ -4,6 +4,7 @@ import { assertParentOwnsStudent } from '@/lib/access';
 import { jsonError, jsonOk } from '@/lib/http';
 import { parseBody, memorizationSchema } from '@/lib/validation';
 import { notifyUser } from '@/lib/notifications';
+import { publicUserSelect } from '@/lib/safe-user';
 
 export async function GET(request: Request) {
   try {
@@ -18,7 +19,7 @@ export async function GET(request: Request) {
           ? { student: { userId: user.id } }
           : {};
     const [records, assessments] = await Promise.all([
-      prisma.memorizationRecord.findMany({ where, orderBy: { recordedAt: 'desc' }, take: 50, include: { student: { include: { user: true } } } }),
+      prisma.memorizationRecord.findMany({ where, orderBy: { recordedAt: 'desc' }, take: 50, include: { student: { include: { user: { select: publicUserSelect } } } } }),
       prisma.assessment.findMany({
         where: studentId ? { studentId } : user.role === 'TEACHER' ? { teacherId: user.id } : user.role === 'STUDENT' ? { student: { userId: user.id }, isPublished: true } : {},
         orderBy: { assessedAt: 'desc' },

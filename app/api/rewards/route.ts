@@ -3,19 +3,22 @@ import { requireUser } from '@/lib/auth';
 import { canManageEngagement } from '@/lib/permissions';
 import { jsonError, jsonOk, AppError } from '@/lib/http';
 import { notifyUser } from '@/lib/notifications';
+import { publicUserSelect } from '@/lib/safe-user';
 
 export async function GET() {
   try {
     const user = await requireUser();
+    if (user.role === 'PARENT') throw new AppError(403, 'FORBIDDEN', 'استخدم بوابة ولي الأمر للاطلاع على أبناءك.');
+    const where = user.role === 'STUDENT' ? { student: { userId: user.id } } : user.role === 'TEACHER' ? { student: { enrollments: { some: { group: { teacherId: user.id } } } } } : {};
     const rewards = await prisma.rewardEvent.findMany({
-      where: user.role === 'STUDENT' ? { student: { userId: user.id } } : {},
-      include: { student: { include: { user: true } } },
+      where,
+      include: { student: { include: { user: { select: publicUserSelect } } } },
       orderBy: { awardedAt: 'desc' },
       take: 100,
     });
     const behavior = await prisma.behaviorEvent.findMany({
-      where: user.role === 'STUDENT' ? { student: { userId: user.id } } : {},
-      include: { student: { include: { user: true } } },
+      where,
+      include: { student: { include: { user: { select: publicUserSelect } } } },
       orderBy: { createdAt: 'desc' },
       take: 100,
     });
