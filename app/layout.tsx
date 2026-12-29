@@ -1,4 +1,6 @@
 import type { Metadata } from 'next';
+import Script from 'next/script';
+import { BhdAccountIsolation } from '@/components/bhd/BhdAccountIsolation';
 import './globals.css';
 
 export const metadata: Metadata = {
@@ -11,7 +13,15 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="ar" dir="rtl">
-      <body>{children}</body>
+      <head>
+        <link rel="stylesheet" href="https://id.bhd-om.com/bhd-launcher.css" />
+      </head>
+      <body>
+        <BhdAccountIsolation />
+        {children}
+        <Script src="https://id.bhd-om.com/bhd-identity.js" strategy="afterInteractive" />
+        <Script src="https://id.bhd-om.com/bhd-launcher.js" strategy="afterInteractive" />
+      </body>
     </html>
   );
 }

@@ -1,17 +1,33 @@
 import { cookies } from 'next/headers';
+import { NextResponse } from 'next/server';
 import { AccountStatus, User, UserRole } from '@prisma/client';
 import { prisma } from './prisma';
 import { randomToken, sha256 } from './crypto';
 import { AppError } from './http';
 
 export const SESSION_COOKIE = 'az_session';
-const SESSION_DAYS = 7;
+export const SESSION_MAX_AGE_SEC = 60 * 60 * 24 * 40;
 
-export type SessionUser = Pick<User, 'id' | 'fullName' | 'email' | 'phone' | 'role' | 'status' | 'preferredLanguage'>;
+export type SessionUser = Pick<User, 'id' | 'fullName' | 'email' | 'phone' | 'role' | 'status' | 'preferredLanguage' | 'bhdSub'>;
 
-export async function createSession(userId: string, meta?: { ipAddress?: string; userAgent?: string }) {
+export function sessionCookieOptions(expiresAt: Date) {
+  return {
+    httpOnly: true,
+    sameSite: 'lax' as const,
+    secure: process.env.NODE_ENV === 'production',
+    path: '/',
+    expires: expiresAt,
+  };
+}
+
+export function attachSessionCookie(response: NextResponse, token: string) {
+  const expiresAt = new Date(Date.now() + SESSION_MAX_AGE_SEC * 1000);
+  response.cookies.set(SESSION_COOKIE, token, sessionCookieOptions(expiresAt));
+}
+
+export async function createSessionRecord(userId: string, meta?: { ipAddress?: string; userAgent?: string }) {
   const token = randomToken();
-  const expiresAt = new Date(Date.now() + SESSION_DAYS * 24 * 60 * 60 * 1000);
+  const expiresAt = new Date(Date.now() + SESSION_MAX_AGE_SEC * 1000);
   await prisma.authSession.create({
     data: {
       userId,
@@ -21,14 +37,14 @@ export async function createSession(userId: string, meta?: { ipAddress?: string;
       userAgent: meta?.userAgent,
     },
   });
+  return token;
+}
+
+export async function createSession(userId: string, meta?: { ipAddress?: string; userAgent?: string }) {
+  const token = await createSessionRecord(userId, meta);
   const store = await cookies();
-  store.set(SESSION_COOKIE, token, {
-    httpOnly: true,
-    sameSite: 'lax',
-    secure: process.env.NODE_ENV === 'production',
-    path: '/',
-    expires: expiresAt,
-  });
+  const expiresAt = new Date(Date.now() + SESSION_MAX_AGE_SEC * 1000);
+  store.set(SESSION_COOKIE, token, sessionCookieOptions(expiresAt));
   return token;
 }
 
@@ -62,6 +78,7 @@ export async function getSessionUser(): Promise<SessionUser | null> {
     role: session.user.role,
     status: session.user.status,
     preferredLanguage: session.user.preferredLanguage,
+    bhdSub: session.user.bhdSub,
   };
 }
 

@@ -293,6 +293,7 @@ model User {
   fullName            String
   email               String?            @unique
   phone               String             @unique
+  bhdSub              String?            @unique
   passwordHash        String
   role                UserRole
   status              AccountStatus      @default(PENDING)

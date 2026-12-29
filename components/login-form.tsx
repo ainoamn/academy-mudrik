@@ -46,7 +46,8 @@ export function LoginForm() {
     <main className="auth-main">
       <form className="auth-card" onSubmit={submit}>
         <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:22}}><Brand /><Link href="/" className="text-link">الرئيسية</Link></div>
-        <h2>تسجيل الدخول</h2><p>أدخل رقم الهاتف أو البريد وكلمة المرور. يتم تحديد الصلاحية من الحساب نفسه.</p>
+        <h2>تسجيل الدخول</h2><p>الدخول الأساسي يتم عبر حساب BHD الموحّد. هذا النموذج للطوارئ المحلية فقط.</p>
+        <a className="btn btn-primary btn-block" href="/api/auth/bhd/start">الدخول بحساب BHD</a>
         <label className="form-field"><span>رقم الهاتف أو البريد الإلكتروني</span><input value={identifier} onChange={(e)=>setIdentifier(e.target.value)} placeholder="أدخل رقم الهاتف أو البريد" autoComplete="username" /></label>
         <label className="form-field"><span>كلمة المرور</span><input type="password" value={password} onChange={(e)=>setPassword(e.target.value)} placeholder="أدخل كلمة المرور" autoComplete="current-password" /></label>
         {error && <div className="form-message" style={{background:'#fbefed',color:'#943e3e'}}>{error}</div>}

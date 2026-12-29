@@ -92,7 +92,7 @@ export function DashboardShell({
         <div className="sidebar-label">الحساب والنظام</div>
         <nav className="sidebar-nav">
           {nav.secondary.map((item) => { const Icon = item.icon; return <Link key={item.href} href={item.href} onClick={() => setSidebarOpen(false)} className={`sidebar-link ${activePath === item.href ? 'active' : ''}`}><Icon size={16} /><span>{item.label}</span></Link>; })}
-          <button className="sidebar-link" onClick={async () => { await fetch('/api/auth/logout', { method: 'POST' }); window.location.href = '/login'; }}><LogOut size={16} /><span>تسجيل الخروج</span></button>
+          <button className="sidebar-link" onClick={async () => { const response = await fetch('/api/auth/logout', { method: 'POST' }); const body = await response.json().catch(() => ({})); window.location.href = body.redirectTo || '/api/auth/bhd/logout'; }}><LogOut size={16} /><span>تسجيل الخروج</span></button>
         </nav>
         <div className="sidebar-spacer" />
         <div className="sidebar-help"><b><CircleHelp size={13} style={{ display: 'inline', verticalAlign: 'middle', marginLeft: 5 }} /> تحتاج إلى مساعدة؟</b><p>فريق الدعم جاهز لمساعدتك في استخدام المنصة.</p><a href="mailto:support@academy-z.om">تواصل مع الدعم ←</a></div>
@@ -110,6 +110,7 @@ export function DashboardShell({
               <button className="icon-button" aria-label="الإشعارات" onClick={() => setNoticeOpen(!noticeOpen)}><Bell size={16} /><span className="notification-dot" /></button>
               {noticeOpen && <div style={{ position: 'absolute', left: 0, top: 46, width: 245, zIndex: 40, background: '#fff', border: '1px solid #e5eae3', borderRadius: 13, boxShadow: '0 16px 40px rgba(24,55,45,.13)', padding: 14 }}><strong style={{ display: 'block', fontSize: 11, color: '#174d43', marginBottom: 9 }}>الإشعارات</strong><p style={{ color: '#7b8981', fontSize: 10, lineHeight: 1.8, margin: 0 }}>لا توجد إشعارات جديدة في هذا العرض التجريبي.</p></div>}
             </div>
+            <div data-bhd-launcher data-locale="ar" />
             <div className="user-menu"><span className="avatar">{userName.slice(0, 1)}</span><div><strong>{userName}</strong><small>{roleNames[role]}</small></div></div>
           </div>
         </header>

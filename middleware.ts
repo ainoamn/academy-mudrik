@@ -9,9 +9,9 @@ export function middleware(request: NextRequest) {
   if (!needsAuth) return NextResponse.next();
   const session = request.cookies.get('az_session')?.value;
   if (!session) {
-    const login = new URL('/login', request.url);
-    login.searchParams.set('next', pathname);
-    return NextResponse.redirect(login);
+    const start = new URL('/api/auth/bhd/start', request.url);
+    start.searchParams.set('returnTo', pathname);
+    return NextResponse.redirect(start);
   }
   return NextResponse.next();
 }

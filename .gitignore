@@ -9,3 +9,5 @@ coverage
 *.log
 tsconfig.tsbuildinfo
 .vercel-auth-secret.txt
+.bhd-oauth-secret.txt
+.env.identity.tmp

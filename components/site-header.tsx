@@ -24,6 +24,7 @@ export function SiteHeader() {
             <a href="/#contact" onClick={close}>تواصل معنا</a>
           </nav>
           <div className="header-actions">
+            <div data-bhd-launcher data-locale="ar" />
             <Link className="btn btn-secondary" href="/login">تسجيل الدخول</Link>
             <Link className="btn btn-primary" href="/admissions">ابدأ التسجيل <ArrowLeft size={15} /></Link>
             <button className="icon-button menu-toggle" aria-label={open ? 'إغلاق القائمة' : 'فتح القائمة'} onClick={() => setOpen(!open)}>
