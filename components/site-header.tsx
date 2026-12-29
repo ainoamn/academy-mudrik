@@ -4,9 +4,12 @@ import Link from 'next/link';
 import { useState } from 'react';
 import { Menu, X, ArrowLeft } from 'lucide-react';
 import { Brand } from './brand';
+import { LanguageSwitcher } from './language-switcher';
+import { useLocale } from './locale-provider';
 
 export function SiteHeader() {
   const [open, setOpen] = useState(false);
+  const { locale, t } = useLocale();
   const close = () => setOpen(false);
   return (
     <>
@@ -14,22 +17,23 @@ export function SiteHeader() {
       <header className="site-header">
         <div className="container header-inner">
           <Brand />
-          <nav className={`main-nav ${open ? 'open' : ''}`} aria-label="التنقل الرئيسي">
-            <a href="/#about" onClick={close}>عن الأكاديمية</a>
-            <a href="/levels" onClick={close}>المستويات التعليمية</a>
-            <a href="/courses" onClick={close}>الكورسات</a>
-            <a href="/teachers" onClick={close}>هيئة التدريس</a>
-            <a href="/news" onClick={close}>الأخبار</a>
-            <a href="/how-to-register" onClick={close}>طريقة التسجيل</a>
-            <a href="/faq" onClick={close}>الأسئلة الشائعة</a>
-            <a href="/#features" onClick={close}>مميزات المنصة</a>
-            <a href="/#contact" onClick={close}>تواصل معنا</a>
+          <nav className={`main-nav ${open ? 'open' : ''}`} aria-label={t('mainNav')}>
+            <a href="/#about" onClick={close}>{t('navAbout')}</a>
+            <a href="/levels" onClick={close}>{t('navLevels')}</a>
+            <a href="/courses" onClick={close}>{t('navCourses')}</a>
+            <a href="/teachers" onClick={close}>{t('navTeachers')}</a>
+            <a href="/news" onClick={close}>{t('navNews')}</a>
+            <a href="/how-to-register" onClick={close}>{t('navHow')}</a>
+            <a href="/faq" onClick={close}>{t('navFaq')}</a>
+            <a href="/assistant" onClick={close}>{t('navAssistant')}</a>
+            <a href="/#contact" onClick={close}>{t('navContact')}</a>
           </nav>
           <div className="header-actions">
-            <div data-bhd-launcher data-locale="ar" />
-            <Link className="btn btn-secondary" href="/login">تسجيل الدخول</Link>
-            <Link className="btn btn-primary" href="/admissions">ابدأ التسجيل <ArrowLeft size={15} /></Link>
-            <button className="icon-button menu-toggle" aria-label={open ? 'إغلاق القائمة' : 'فتح القائمة'} onClick={() => setOpen(!open)}>
+            <LanguageSwitcher />
+            <div data-bhd-launcher data-locale={locale} />
+            <Link className="btn btn-secondary" href="/login">{t('login')}</Link>
+            <Link className="btn btn-primary" href="/admissions">{t('startRegister')} <ArrowLeft size={15} /></Link>
+            <button className="icon-button menu-toggle" aria-label={open ? t('closeMenu') : t('openMenu')} onClick={() => setOpen(!open)}>
               {open ? <X size={18} /> : <Menu size={18} />}
             </button>
           </div>

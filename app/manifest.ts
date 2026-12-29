@@ -11,5 +11,8 @@ export default function manifest(): MetadataRoute.Manifest {
     theme_color: '#174d43',
     lang: 'ar',
     dir: 'rtl',
+    icons: [
+      { src: '/brand/app-icon.png?v=mudrik', sizes: '1024x1024', type: 'image/png', purpose: 'any' },
+    ],
   };
 }

@@ -17,6 +17,7 @@ export function surahName(number: number) {
   return SURAHS_AR[number - 1] || `سورة ${number}`;
 }
 
-export function formatPortion(surahNumber: number, startVerse: number, endVerse: number) {
+export function formatPortion(surahNumber: number, startVerse: number, endVerse: number, locale: 'ar' | 'en' = 'ar') {
+  if (locale === 'en') return `Surah ${surahNumber} ${startVerse}–${endVerse}`;
   return `${surahName(surahNumber)} ${startVerse}–${endVerse}`;
 }

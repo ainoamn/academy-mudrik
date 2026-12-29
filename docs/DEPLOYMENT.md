@@ -1,5 +1,12 @@
 # النشر
 
+الموقع المنشور:
+- https://academy-mudrik.vercel.app
+- https://academy-mudrik-one.vercel.app
+- https://academy-z-one.vercel.app
+
+المستودع: https://github.com/ainoamn/academy-mudrik
+
 ## التطوير
 
 1. انسخ `.env.example` إلى `.env`.

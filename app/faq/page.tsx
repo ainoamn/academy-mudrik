@@ -1,27 +1,21 @@
-import { SiteHeader } from '@/components/site-header';
+'use client';
 
-const faqs = [
-  ['هل يحتاج كل ابن إلى حساب ولي أمر مستقل؟', 'لا. حساب ولي الأمر الواحد يتابع ملفات جميع الأبناء، ولكل ابن ورد وحضور وتقارير مستقلة.'],
-  ['كيف أربط ابناً مسجلاً مسبقاً؟', 'من صفحة أبنائي أدخل رقم الطالب ورمز الربط الظاهر في ملف الطالب أو إعدادات ولي الأمر.'],
-  ['متى أسجّل الورد اليومي؟', 'يُسجَّل الورد في يومه من بوابة الطالب أو ولي الأمر. انقطاع يومين يصدر إنذاراً أول.'],
-  ['كيف أدخل الحلقة؟', 'من جدول الحلقات اضغط دخول، فيفتح الفصل داخل المنصة بعد التحقق من الحساب.'],
-  ['كيف أقدم عذراً؟', 'من صفحة الأعذار والإنذارات قبل موعد الحلقة. العذر المقبول يمنع احتساب الغياب.'],
-  ['هل الاستبعاد يتم تلقائياً؟', 'لا. النظام يصدر إنذاراً أو توصية استبعاد، ثم يعتمد المشرف القرار بعد المراجعة.'],
-  ['كيف أعترض على غياب أو درجة؟', 'من صفحة الدعم اختر نوع الاعتراض واذكر التاريخ واسم الحلقة.'],
-  ['هل يمكن العودة بعد الاستبعاد؟', 'نعم، عبر طلب إعادة قيد تراجعه الإدارة.'],
-];
+import { SiteHeader } from '@/components/site-header';
+import { useLocale } from '@/components/locale-provider';
+import { faqItems } from '@/lib/i18n/messages';
 
 export default function FaqPage() {
+  const { locale, t } = useLocale();
   return <>
     <SiteHeader />
     <main className="catalog-page">
       <div className="container" style={{ maxWidth: 860 }}>
         <div className="catalog-intro">
-          <span className="section-kicker">الأسئلة الشائعة</span>
-          <h1>إجابات تشغيل المنصة يوماً بيوم</h1>
-          <p>أسئلة التسجيل والمتابعة والورد والحضور، بصياغة عملية لولي الأمر والطالب.</p>
+          <span className="section-kicker">{t('faqKicker')}</span>
+          <h1>{t('faqTitle')}</h1>
+          <p>{t('faqLead')}</p>
         </div>
-        {faqs.map(([question, answer]) => <section className="panel" key={question} style={{ marginBottom: 12 }}><div className="panel-head"><div><h2>{question}</h2><p>{answer}</p></div></div></section>)}
+        {faqItems[locale].map(([question, answer]) => <section className="panel" key={question} style={{ marginBottom: 12 }}><div className="panel-head"><div><h2>{question}</h2><p>{answer}</p></div></div></section>)}
       </div>
     </main>
   </>;

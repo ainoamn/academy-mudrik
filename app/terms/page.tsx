@@ -1,30 +1,26 @@
+'use client';
+
 import Link from 'next/link';
 import { SiteHeader } from '@/components/site-header';
-
-const rules = [
-  'اختيار المستوى يتم بعد التقييم، ولا يُعتمد مستوى مختلف إلا بعد موافقة ولي الأمر أو الطالب.',
-  'حضور الحلقة في موعدها جزء من الانتظام، والعذر يُقدَّم قبل الموعد من داخل المنصة.',
-  'الورد اليومي يُسجَّل لكل طالب بشكل مستقل، ويمكن لولي الأمر تأكيده من ملف الابن.',
-  'انقطاع الورد أو تكرار الغياب يصدر إنذاراً ظاهراً، أما الاستبعاد فلا يتم إلا بعد مراجعة المشرف.',
-  'دخول الفصل المباشر يتم من داخل المنصة بعد التحقق من الحساب وموافقة ولي الأمر عند الحاجة.',
-  'الاعتراض على حضور أو درجة يتم من صفحة الدعم داخل الحساب مع ذكر التاريخ والمجموعة.',
-];
+import { useLocale } from '@/components/locale-provider';
+import { termsItems } from '@/lib/i18n/messages';
 
 export default function TermsPage() {
+  const { locale, t } = useLocale();
   return <>
     <SiteHeader />
     <main className="catalog-page">
       <div className="container" style={{ maxWidth: 820 }}>
         <div className="catalog-intro">
-          <span className="section-kicker">شروط القبول</span>
-          <h1>ضوابط الالتحاق والمتابعة</h1>
-          <p>هذه الشروط تنظّم العلاقة بين الطالب وولي الأمر والمعلم، وتحفظ حق الأسرة في المتابعة والاعتراض.</p>
+          <span className="section-kicker">{t('termsKicker')}</span>
+          <h1>{t('termsTitle')}</h1>
+          <p>{t('termsLead')}</p>
         </div>
         <section className="panel">
-          {rules.map((rule, index) => <div className="list-row" key={rule}><div className="list-copy"><strong>{index + 1}. {rule}</strong></div></div>)}
+          {termsItems[locale].map((rule, index) => <div className="list-row" key={rule}><div className="list-copy"><strong>{index + 1}. {rule}</strong></div></div>)}
         </section>
         <div className="hero-buttons" style={{ justifyContent: 'center', marginTop: 24 }}>
-          <Link href="/admissions" className="btn btn-primary">الموافقة والانتقال للتسجيل</Link>
+          <Link href="/admissions" className="btn btn-primary">{t('termsAgree')}</Link>
         </div>
       </div>
     </main>

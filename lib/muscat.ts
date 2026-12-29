@@ -1,6 +1,7 @@
 const TIME_ZONE = 'Asia/Muscat';
 
 export const WEEKDAYS_AR = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+export const WEEKDAYS_EN = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 
 export function muscatDateKey(date = new Date()) {
   return new Intl.DateTimeFormat('en-CA', {
@@ -21,11 +22,14 @@ export function addDaysKey(dateKey: string, days: number) {
   return date.toISOString().slice(0, 10);
 }
 
-export function periodLabel(startTime: string) {
+export function periodLabel(startTime: string, locale: 'ar' | 'en' = 'ar') {
   const hour = Number(startTime.split(':')[0] || 0);
+  if (locale === 'en') return hour < 12 ? 'AM' : 'PM';
   return hour < 12 ? 'ص' : 'م';
 }
 
-export function formatSchedule(dayOfWeek: number, startTime: string) {
-  return `${WEEKDAYS_AR[dayOfWeek] || 'يوم'} · ${startTime} ${periodLabel(startTime)}`;
+export function formatSchedule(dayOfWeek: number, startTime: string, locale: 'ar' | 'en' = 'ar') {
+  const days = locale === 'en' ? WEEKDAYS_EN : WEEKDAYS_AR;
+  const fallback = locale === 'en' ? 'Day' : 'يوم';
+  return `${days[dayOfWeek] || fallback} · ${startTime} ${periodLabel(startTime, locale)}`;
 }

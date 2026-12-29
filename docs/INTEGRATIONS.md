@@ -1,5 +1,16 @@
 # دليل تكاملات أكاديمية مدرك
 
+## اللغة والمساعد
+
+- زر اللغة يحفظ `az_locale` ويبدّل الواجهة بين العربية والإنجليزية.
+- المساعد يعمل محلياً من معرفة المنصة. عند ضبط `OPENAI_API_KEY` يستدعي النموذج ثم يعود للمعرفة المحلية إذا فشل الطلب.
+
+## واتساب والبريد
+
+- واتساب يستخدم WhatsApp Cloud API عند ضبط `WHATSAPP_API_TOKEN` و`WHATSAPP_PHONE_NUMBER_ID`.
+- البريد يستخدم SMTP عند ضبط `SMTP_HOST`.
+- كل محاولة تُحفظ في `NotificationDelivery` بحالة SENT أو SKIPPED أو FAILED.
+
 ## LiveKit
 
 تستخدم الواجهة مكتبات LiveKit React. قبل الإطلاق يلزم:
@@ -26,7 +37,7 @@
 
 ## بوابة الدفع
 
-المخطط يستخدم OMR كعملة أساسية ويخزن مرجع المزود. يجب تنفيذ المزود ضمن `PaymentGateway` في `lib/payments/types.ts` مع:
+عند `PAYMENT_PROVIDER=thawani` مع `THAWANI_API_KEY` و`THAWANI_PUBLISHABLE_KEY` يُنشأ دفع مستضاف. بدون المفاتيح تبقى الفاتورة يدوية ويؤكدها فريق المالية. المخطط يستخدم OMR كعملة أساسية ويخزن مرجع المزود. يجب تنفيذ المزود ضمن `PaymentGateway` في `lib/payments/types.ts` مع:
 - createCheckout: إنشاء صفحة دفع مستضافة وإرجاع رابطها.
 - verifyWebhook: التحقق من توقيع المزود على جسم الطلب الخام.
 - idempotency: عدم معالجة رقم الحدث نفسه أكثر من مرة.

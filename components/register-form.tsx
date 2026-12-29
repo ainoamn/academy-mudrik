@@ -4,9 +4,12 @@ import { useState, type FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { Brand } from '@/components/brand';
+import { LanguageSwitcher } from '@/components/language-switcher';
+import { useLocale } from '@/components/locale-provider';
 import { api } from '@/lib/api-client';
 
 export function RegisterForm() {
+  const { t } = useLocale();
   const [fullName, setFullName] = useState('');
   const [phone, setPhone] = useState('');
   const [email, setEmail] = useState('');
@@ -24,22 +27,22 @@ export function RegisterForm() {
       });
       router.push(result.redirectTo);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'تعذر إنشاء الحساب.');
+      setError(err instanceof Error ? err.message : t('registerFail'));
     }
   }
 
   return <div className="auth-page"><main className="auth-main" style={{ margin: '40px auto', maxWidth: 520 }}>
     <form className="auth-card" onSubmit={submit}>
-      <Brand />
-      <h2>إنشاء حساب</h2>
-      <label className="form-field"><span>الاسم الكامل</span><input value={fullName} onChange={(e) => setFullName(e.target.value)} /></label>
-      <label className="form-field"><span>رقم الهاتف</span><input value={phone} onChange={(e) => setPhone(e.target.value)} /></label>
-      <label className="form-field"><span>البريد الإلكتروني</span><input value={email} onChange={(e) => setEmail(e.target.value)} /></label>
-      <label className="form-field"><span>كلمة المرور</span><input type="password" value={password} onChange={(e) => setPassword(e.target.value)} /></label>
-      <label className="form-field"><span>نوع الحساب</span><select value={role} onChange={(e) => setRole(e.target.value as 'PARENT' | 'STUDENT')}><option value="PARENT">ولي أمر</option><option value="STUDENT">طالب</option></select></label>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}><Brand /><LanguageSwitcher /></div>
+      <h2>{t('registerTitle')}</h2>
+      <label className="form-field"><span>{t('fullName')}</span><input value={fullName} onChange={(e) => setFullName(e.target.value)} /></label>
+      <label className="form-field"><span>{t('phone')}</span><input value={phone} onChange={(e) => setPhone(e.target.value)} /></label>
+      <label className="form-field"><span>{t('email')}</span><input value={email} onChange={(e) => setEmail(e.target.value)} /></label>
+      <label className="form-field"><span>{t('password')}</span><input type="password" value={password} onChange={(e) => setPassword(e.target.value)} /></label>
+      <label className="form-field"><span>{t('accountType')}</span><select value={role} onChange={(e) => setRole(e.target.value as 'PARENT' | 'STUDENT')}><option value="PARENT">{t('parent')}</option><option value="STUDENT">{t('student')}</option></select></label>
       {error && <div className="form-message">{error}</div>}
-      <button className="btn btn-primary btn-block" type="submit">إنشاء الحساب</button>
-      <p className="form-foot"><Link href="/login" className="text-link">لديك حساب؟ سجّل الدخول</Link></p>
+      <button className="btn btn-primary btn-block" type="submit">{t('createAccount')}</button>
+      <p className="form-foot"><Link href="/login" className="text-link">{t('haveAccount')}</Link></p>
     </form>
   </main></div>;
 }

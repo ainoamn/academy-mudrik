@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { DashboardShell } from './dashboard-shell';
 import { Users, GraduationCap, BookOpen, Check, X } from 'lucide-react';
 import { api } from '@/lib/api-client';
+import { useLocale } from './locale-provider';
 
 type AdminDash = {
   name: string;
@@ -22,6 +23,8 @@ type Admission = {
 };
 
 export function AdminDashboard() {
+  const { locale, pick } = useLocale();
+  const en = locale === 'en';
   const [data, setData] = useState<AdminDash | null>(null);
   const [requests, setRequests] = useState<Admission[]>([]);
   const [error, setError] = useState('');
@@ -40,24 +43,24 @@ export function AdminDashboard() {
     await load();
   }
 
-  return <DashboardShell role="admin" activePath="/admin" title="لوحة الإدارة العليا" subtitle="نظرة شاملة على أداء الأكاديمية والمستخدمين والبرامج وطلبات الالتحاق." userName={data?.name || 'مدير الأكاديمية'}>
+  return <DashboardShell role="admin" activePath="/admin" title={en ? 'Administration dashboard' : 'لوحة الإدارة العليا'} subtitle={en ? 'A full view of academy performance, users, programmes, and admission requests.' : 'نظرة شاملة على أداء الأكاديمية والمستخدمين والبرامج وطلبات الالتحاق.'} userName={data?.name || (en ? 'Academy admin' : 'مدير الأكاديمية')}>
     {error && <div className="form-message">{error}</div>}
     <div className="metrics-grid">
-      <Metric icon={Users} value={String(data?.metrics.students ?? 0)} label="إجمالي الطلاب المسجلين" />
-      <Metric icon={GraduationCap} value={String(data?.metrics.teachers ?? 0)} label="المعلمين والمعلمات" />
-      <Metric icon={BookOpen} value={String(data?.metrics.groups ?? 0)} label="الحلقات النشطة" />
+      <Metric icon={Users} value={String(data?.metrics.students ?? 0)} label={pick('إجمالي الطلاب المسجلين', 'Registered students')} />
+      <Metric icon={GraduationCap} value={String(data?.metrics.teachers ?? 0)} label={pick('المعلمين والمعلمات', 'Teachers')} />
+      <Metric icon={BookOpen} value={String(data?.metrics.groups ?? 0)} label={pick('الحلقات النشطة', 'Active circles')} />
     </div>
-    <div className="callout"><div><strong>التسكين والتقارير</strong><p>راجع الطلاب بلا حلقة، واستمع لتلاوة القبول قبل القرار.</p></div><Link className="btn btn-primary" href="/admin/placement">التسكين الذكي</Link></div>
+    <div className="callout"><div><strong>{pick('التسكين والتقارير', 'Placement and reports')}</strong><p>{pick('راجع الطلاب بلا حلقة، واستمع لتلاوة القبول قبل القرار.', 'Review students without a circle, and listen to the admission recitation before deciding.')}</p></div><Link className="btn btn-primary" href="/admin/placement">{pick('التسكين الذكي', 'Smart placement')}</Link></div>
     <section className="panel">
-      <div className="panel-head"><div><h2>طلبات الالتحاق الجديدة</h2></div></div>
-      <div className="table-wrap"><table className="data-table"><thead><tr><th>رقم الطلب</th><th>اسم الطالب</th><th>البرنامج</th><th>التلاوة</th><th>الحالة</th><th>الإجراء</th></tr></thead><tbody>
+      <div className="panel-head"><div><h2>{pick('طلبات الالتحاق الجديدة', 'New admission requests')}</h2></div></div>
+      <div className="table-wrap"><table className="data-table"><thead><tr><th>{pick('رقم الطلب', 'Request no.')}</th><th>{pick('اسم الطالب', 'Student name')}</th><th>{pick('البرنامج', 'Programme')}</th><th>{pick('التلاوة', 'Recitation')}</th><th>{pick('الحالة', 'Status')}</th><th>{pick('الإجراء', 'Action')}</th></tr></thead><tbody>
         {requests.map((r) => <tr key={r.id}><td>{r.requestNumber}</td><td>{r.studentName}</td><td>{r.program?.name || '—'}</td><td>{r.recitationFileId ? <audio controls src={`/api/files/${r.recitationFileId}`} style={{ height: 28, maxWidth: 180 }} /> : '—'}</td><td>{r.status}</td><td>
-          <button className="action-btn" onClick={() => review(r.id, 'NEEDS_ASSESSMENT')}>تقييم</button>
-          <button className="action-btn" onClick={() => review(r.id, 'ACCEPTED')}><Check size={11} /> قبول</button>
-          <button className="action-btn" onClick={() => review(r.id, 'REJECTED')}><X size={11} /> رفض</button>
+          <button className="action-btn" onClick={() => review(r.id, 'NEEDS_ASSESSMENT')}>{pick('تقييم', 'Assess')}</button>
+          <button className="action-btn" onClick={() => review(r.id, 'ACCEPTED')}><Check size={11} /> {pick('قبول', 'Accept')}</button>
+          <button className="action-btn" onClick={() => review(r.id, 'REJECTED')}><X size={11} /> {pick('رفض', 'Reject')}</button>
         </td></tr>)}
       </tbody></table></div>
-      {!requests.length && <div className="empty-state">لا توجد طلبات بانتظار المراجعة.</div>}
+      {!requests.length && <div className="empty-state">{pick('لا توجد طلبات بانتظار المراجعة.', 'No requests awaiting review.')}</div>}
     </section>
   </DashboardShell>;
 }

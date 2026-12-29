@@ -11,7 +11,9 @@ export async function applyPaymentWebhook(rawBody: string) {
   });
   if (existing) return { duplicate: true };
 
-  const payment = await prisma.payment.findUnique({ where: { reference: payload.reference } });
+  const payment = await prisma.payment.findFirst({
+    where: { OR: [{ reference: payload.reference }, { providerPaymentId: payload.reference }] },
+  });
   if (!payment) throw new AppError(404, 'PAYMENT_NOT_FOUND', 'عملية الدفع غير موجودة.');
 
   await prisma.$transaction(async (tx) => {

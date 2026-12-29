@@ -42,9 +42,18 @@ export async function GET(request: Request) {
         groups: row.enrollments.map((item) => item.group.name).join(' | '),
       })),
     };
-    if (format === 'csv') {
+    if (format === 'csv' || format === 'xls') {
       const header = 'code,name,level,status,groups';
       const body = payload.students.map((row) => [row.code, row.name, row.level, row.status, row.groups].map((cell) => `"${String(cell).replaceAll('"', '""')}"`).join(',')).join('\n');
+      if (format === 'xls') {
+        const rows = payload.students.map((row) => `<tr><td>${row.code}</td><td>${row.name}</td><td>${row.level}</td><td>${row.status}</td><td>${row.groups}</td></tr>`).join('');
+        return new Response(`<html><head><meta charset="utf-8" /></head><body><table><tr><th>code</th><th>name</th><th>level</th><th>status</th><th>groups</th></tr>${rows}</table></body></html>`, {
+          headers: {
+            'content-type': 'application/vnd.ms-excel; charset=utf-8',
+            'content-disposition': 'attachment; filename="academy-mudrik-students.xls"',
+          },
+        });
+      }
       return new Response(`\uFEFF${header}\n${body}`, {
         headers: {
           'content-type': 'text/csv; charset=utf-8',

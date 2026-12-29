@@ -1,24 +1,41 @@
 import type { Metadata } from 'next';
 import Script from 'next/script';
 import { BhdAccountIsolation } from '@/components/bhd/BhdAccountIsolation';
+import { LocaleProvider } from '@/components/locale-provider';
+import { AssistantWidget } from '@/components/assistant-widget';
+import { localeDir } from '@/lib/i18n/locale';
+import { getRequestLocale } from '@/lib/i18n/server';
+import { translate } from '@/lib/i18n/messages';
 import './globals.css';
 
-export const metadata: Metadata = {
-  title: 'أكاديمية مدرك | للقرآن الكريم وعلومه',
-  description: 'منصة عُمانية متكاملة لتعليم القرآن الكريم وإدارة الحلقات ومتابعة رحلة الطالب التعليمية.',
-  applicationName: 'أكاديمية مدرك',
-  keywords: ['أكاديمية مدرك', 'القرآن الكريم', 'تحفيظ القرآن', 'سلطنة عُمان', 'الحلقات القرآنية'],
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = await getRequestLocale();
+  return {
+    title: translate(locale, 'academyFull'),
+    description: locale === 'en'
+      ? 'An Omani platform for teaching the Quran, managing circles, and following the student learning journey.'
+      : 'منصة عُمانية متكاملة لتعليم القرآن الكريم وإدارة الحلقات ومتابعة رحلة الطالب التعليمية.',
+    applicationName: translate(locale, 'academy'),
+    icons: { icon: '/brand/app-icon.png?v=mudrik', apple: '/brand/app-icon.png?v=mudrik' },
+    keywords: locale === 'en'
+      ? ['Academy Mudrik', 'Quran', 'memorisation', 'Oman', 'circles']
+      : ['أكاديمية مدرك', 'القرآن الكريم', 'تحفيظ القرآن', 'سلطنة عُمان', 'الحلقات القرآنية'],
+  };
+}
 
-export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+  const locale = await getRequestLocale();
   return (
-    <html lang="ar" dir="rtl">
+    <html lang={locale} dir={localeDir(locale)}>
       <head>
         <link rel="stylesheet" href="https://id.bhd-om.com/bhd-launcher.css" />
       </head>
       <body>
-        <BhdAccountIsolation />
-        {children}
+        <LocaleProvider locale={locale}>
+          <BhdAccountIsolation />
+          {children}
+          <AssistantWidget />
+        </LocaleProvider>
         <Script src="https://id.bhd-om.com/bhd-identity.js" strategy="afterInteractive" />
         <Script src="https://id.bhd-om.com/bhd-launcher.js" strategy="afterInteractive" />
       </body>

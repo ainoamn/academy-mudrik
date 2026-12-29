@@ -1,7 +1,7 @@
 import { prisma } from '@/lib/prisma';
 import { requireUser } from '@/lib/auth';
 import { jsonError, jsonOk, AppError } from '@/lib/http';
-import { getPaymentGateway } from '@/lib/payments/gateway';
+import { activePaymentProvider, getPaymentGateway } from '@/lib/payments/gateway';
 import { sequentialCode } from '@/lib/ids';
 
 export async function POST(request: Request) {
@@ -20,7 +20,7 @@ export async function POST(request: Request) {
         studentId: invoice.studentId,
         invoiceId: invoice.id,
         subscriptionId: invoice.subscriptionId,
-        provider: 'MANUAL',
+        provider: activePaymentProvider(),
         status: 'PENDING',
         amount: invoice.total,
       },
