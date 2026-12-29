@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   LayoutDashboard, Users, CalendarDays, ChartNoAxesCombined, BookOpen,
   ClipboardCheck, GraduationCap, Settings, Bell, Search, Menu, X,
@@ -19,9 +19,13 @@ const navByRole: Record<Role, { label: string; items: NavItem[]; secondary: NavI
     items: [
       { label: 'الرئيسية', href: '/parent', icon: LayoutDashboard },
       { label: 'أبنائي', href: '/parent/children', icon: Users },
+      { label: 'الورد اليومي', href: '/parent/wird', icon: BookOpen },
       { label: 'جدول الحلقات', href: '/parent/schedule', icon: CalendarDays },
       { label: 'التقارير والتقييمات', href: '/parent/reports', icon: ChartNoAxesCombined },
+      { label: 'الواجبات', href: '/parent/homework', icon: FileText },
+      { label: 'الأعذار والإنذارات', href: '/parent/discipline', icon: ClipboardCheck },
       { label: 'الرسوم والاشتراكات', href: '/parent/fees', icon: BookMarked },
+      { label: 'الدعم والرسائل', href: '/parent/support', icon: CircleHelp },
     ],
     secondary: [{ label: 'الإعدادات', href: '/parent/settings', icon: Settings }],
   },
@@ -29,9 +33,14 @@ const navByRole: Record<Role, { label: string; items: NavItem[]; secondary: NavI
     label: 'بوابة الطالب',
     items: [
       { label: 'الرئيسية', href: '/student', icon: LayoutDashboard },
+      { label: 'الورد اليومي', href: '/student/wird', icon: BookOpen },
+      { label: 'رفيق التسميع', href: '/student/companion', icon: Users },
       { label: 'مجموعاتي', href: '/student/my-groups', icon: Layers3 },
+      { label: 'الواجبات', href: '/student/homework', icon: FileText },
       { label: 'اختيار المستوى', href: '/student/level', icon: GraduationCap },
       { label: 'خطة الحفظ والمراجعة', href: '/student/plan', icon: BookOpen },
+      { label: 'الأعذار والإنذارات', href: '/student/discipline', icon: ClipboardCheck },
+      { label: 'الدعم والرسائل', href: '/student/support', icon: CircleHelp },
       { label: 'إنجازاتي وشهاداتي', href: '/student/achievements', icon: Award },
     ],
     secondary: [{ label: 'الإعدادات', href: '/student/settings', icon: Settings }],
@@ -42,7 +51,11 @@ const navByRole: Record<Role, { label: string; items: NavItem[]; secondary: NavI
       { label: 'الرئيسية', href: '/teacher', icon: LayoutDashboard },
       { label: 'مجموعاتي', href: '/teacher/groups', icon: Users },
       { label: 'الحضور والغياب', href: '/teacher/attendance', icon: UserRoundCheck },
+      { label: 'مراجعة الورد', href: '/teacher/wird', icon: BookOpen },
+      { label: 'الأعذار والانضباط', href: '/teacher/discipline', icon: Award },
       { label: 'التقييمات والتسميع', href: '/teacher/evaluations', icon: ClipboardCheck },
+      { label: 'الواجبات', href: '/teacher/homework', icon: FileText },
+      { label: 'الدعم والرسائل', href: '/teacher/support', icon: CircleHelp },
     ],
     secondary: [{ label: 'الإعدادات', href: '/teacher/settings', icon: Settings }],
   },
@@ -55,6 +68,7 @@ const navByRole: Record<Role, { label: string; items: NavItem[]; secondary: NavI
       { label: 'المدفوعات والاشتراكات', href: '/admin/finance', icon: BookMarked },
       { label: 'التحفيز والانضباط', href: '/admin/engagement', icon: Award },
       { label: 'المستويات والكورسات', href: '/admin/academic', icon: BookOpen },
+      { label: 'التسكين الذكي', href: '/admin/placement', icon: Layers3 },
       { label: 'التقارير والتحليلات', href: '/admin/reports', icon: ChartNoAxesCombined },
     ],
     secondary: [{ label: 'إعدادات النظام', href: '/admin/settings', icon: Settings }],
@@ -72,7 +86,15 @@ export function DashboardShell({
 }) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [noticeOpen, setNoticeOpen] = useState(false);
+  const [notices, setNotices] = useState<{ id: string; title: string; body: string; readAt: string | null }[]>([]);
   const nav = navByRole[role];
+  const unread = notices.filter((item) => !item.readAt).length;
+
+  useEffect(() => {
+    fetch('/api/notifications').then((response) => response.json()).then((data) => {
+      if (Array.isArray(data.notifications)) setNotices(data.notifications);
+    }).catch(() => undefined);
+  }, []);
 
   return (
     <div className="portal-layout">
@@ -95,20 +117,20 @@ export function DashboardShell({
           <button className="sidebar-link" onClick={async () => { const response = await fetch('/api/auth/logout', { method: 'POST' }); const body = await response.json().catch(() => ({})); window.location.href = body.redirectTo || '/api/auth/bhd/logout'; }}><LogOut size={16} /><span>تسجيل الخروج</span></button>
         </nav>
         <div className="sidebar-spacer" />
-        <div className="sidebar-help"><b><CircleHelp size={13} style={{ display: 'inline', verticalAlign: 'middle', marginLeft: 5 }} /> تحتاج إلى مساعدة؟</b><p>فريق الدعم جاهز لمساعدتك في استخدام المنصة.</p><a href="mailto:support@academy-z.om">تواصل مع الدعم ←</a></div>
+        <div className="sidebar-help"><b><CircleHelp size={13} style={{ display: 'inline', verticalAlign: 'middle', marginLeft: 5 }} /> تحتاج إلى مساعدة؟</b><p>فريق الدعم جاهز لمساعدتك في استخدام المنصة.</p><a href="mailto:support@academy-mudrik.om">تواصل مع الدعم ←</a></div>
       </aside>
 
       <main className="portal-main">
         <header className="portal-topbar">
           <div className="topbar-right">
             <button className="icon-button mobile-sidebar-toggle" onClick={() => setSidebarOpen(true)} aria-label="فتح القائمة"><Menu size={18} /></button>
-            <div className="breadcrumbs"><span>أكاديمية ظ</span><ChevronLeft size={12} /><strong>{nav.label}</strong></div>
+            <div className="breadcrumbs"><span>أكاديمية مدرك</span><ChevronLeft size={12} /><strong>{nav.label}</strong></div>
           </div>
           <div className="topbar-left">
             <label className="searchbox"><Search size={14} /><input placeholder="ابحث في المنصة..." aria-label="البحث" /></label>
             <div style={{ position: 'relative' }}>
-              <button className="icon-button" aria-label="الإشعارات" onClick={() => setNoticeOpen(!noticeOpen)}><Bell size={16} /><span className="notification-dot" /></button>
-              {noticeOpen && <div style={{ position: 'absolute', left: 0, top: 46, width: 245, zIndex: 40, background: '#fff', border: '1px solid #e5eae3', borderRadius: 13, boxShadow: '0 16px 40px rgba(24,55,45,.13)', padding: 14 }}><strong style={{ display: 'block', fontSize: 11, color: '#174d43', marginBottom: 9 }}>الإشعارات</strong><p style={{ color: '#7b8981', fontSize: 10, lineHeight: 1.8, margin: 0 }}>لا توجد إشعارات جديدة في هذا العرض التجريبي.</p></div>}
+              <button className="icon-button" aria-label="الإشعارات" onClick={() => setNoticeOpen(!noticeOpen)}><Bell size={16} />{unread > 0 && <span className="notification-dot" />}</button>
+              {noticeOpen && <div className="notice-panel"><strong>الإشعارات</strong>{notices.length ? notices.slice(0, 8).map((item) => <button key={item.id} className="notice-item" onClick={async () => { await fetch('/api/notifications', { method: 'PATCH', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ id: item.id }) }); setNotices((current) => current.map((row) => row.id === item.id ? { ...row, readAt: new Date().toISOString() } : row)); }}><b>{item.title}</b><small>{item.body}</small></button>) : <p>لا توجد إشعارات جديدة.</p>}</div>}
             </div>
             <div data-bhd-launcher data-locale="ar" />
             <div className="user-menu"><span className="avatar">{userName.slice(0, 1)}</span><div><strong>{userName}</strong><small>{roleNames[role]}</small></div></div>

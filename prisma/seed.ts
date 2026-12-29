@@ -26,13 +26,13 @@ async function upsertUser(input: {
 }
 
 async function main() {
-  const admin = await upsertUser({ fullName: 'مدير الأكاديمية', phone: '90000001', email: 'admin@academy-z.om', role: 'SUPER_ADMIN' });
-  const teacher = await upsertUser({ fullName: 'مريم البلوشية', phone: '90000002', email: 'teacher@academy-z.om', role: 'TEACHER' });
-  const parent = await upsertUser({ fullName: 'أحمد الرواحي', phone: '90000003', email: 'parent@academy-z.om', role: 'PARENT' });
-  const studentUser = await upsertUser({ fullName: 'سارة أحمد', phone: '90000004', email: 'student@academy-z.om', role: 'STUDENT' });
-  const student2User = await upsertUser({ fullName: 'محمد أحمد', phone: '90000005', email: 'student2@academy-z.om', role: 'STUDENT' });
-  await upsertUser({ fullName: 'مشرف أكاديمي', phone: '90000006', email: 'academic@academy-z.om', role: 'ACADEMIC_SUPERVISOR' });
-  await upsertUser({ fullName: 'مدير المالية', phone: '90000007', email: 'finance@academy-z.om', role: 'FINANCE_MANAGER' });
+  const admin = await upsertUser({ fullName: 'مدير الأكاديمية', phone: '90000001', email: 'admin@academy-mudrik.om', role: 'SUPER_ADMIN' });
+  const teacher = await upsertUser({ fullName: 'مريم البلوشية', phone: '90000002', email: 'teacher@academy-mudrik.om', role: 'TEACHER' });
+  const parent = await upsertUser({ fullName: 'أحمد الرواحي', phone: '90000003', email: 'parent@academy-mudrik.om', role: 'PARENT' });
+  const studentUser = await upsertUser({ fullName: 'سارة أحمد', phone: '90000004', email: 'student@academy-mudrik.om', role: 'STUDENT' });
+  const student2User = await upsertUser({ fullName: 'محمد أحمد', phone: '90000005', email: 'student2@academy-mudrik.om', role: 'STUDENT' });
+  await upsertUser({ fullName: 'مشرف أكاديمي', phone: '90000006', email: 'academic@academy-mudrik.om', role: 'ACADEMIC_SUPERVISOR' });
+  await upsertUser({ fullName: 'مدير المالية', phone: '90000007', email: 'finance@academy-mudrik.om', role: 'FINANCE_MANAGER' });
 
   const parentProfile = await prisma.parentProfile.upsert({
     where: { userId: parent.id },
@@ -89,12 +89,13 @@ async function main() {
 
   const teacherProfile = await prisma.teacherProfile.upsert({
     where: { userId: teacher.id },
-    update: { approvedAt: new Date(), employmentStatus: 'ACTIVE' },
+    update: { approvedAt: new Date(), employmentStatus: 'ACTIVE', biography: 'معلمة تجويد وتحفيظ، تتابع الورد اليومي والتسميع داخل الحلقة.' },
     create: {
       userId: teacher.id,
       staffCode: 'TC-0001',
       qualifications: 'إجازة في رواية حفص',
       specializations: ['تجويد', 'تحفيظ'],
+      biography: 'معلمة تجويد وتحفيظ، تتابع الورد اليومي والتسميع داخل الحلقة.',
       teachingPreference: TeachingPreference.PAID,
       approvedAt: new Date(),
     },
@@ -127,13 +128,13 @@ async function main() {
 
   const sara = await prisma.studentProfile.upsert({
     where: { userId: studentUser.id },
-    update: { currentLevelId: beginner.id, requestedLevelId: beginner.id },
-    create: { userId: studentUser.id, studentCode: 'ST-0001', currentLevelId: beginner.id, requestedLevelId: beginner.id, gender: 'أنثى' },
+    update: { currentLevelId: beginner.id, requestedLevelId: beginner.id, linkPin: '482915' },
+    create: { userId: studentUser.id, studentCode: 'ST-0001', linkPin: '482915', currentLevelId: beginner.id, requestedLevelId: beginner.id, gender: 'أنثى' },
   });
   const muhammad = await prisma.studentProfile.upsert({
     where: { userId: student2User.id },
-    update: { currentLevelId: foundationLevel.id },
-    create: { userId: student2User.id, studentCode: 'ST-0002', currentLevelId: foundationLevel.id, gender: 'ذكر' },
+    update: { currentLevelId: foundationLevel.id, linkPin: '739204' },
+    create: { userId: student2User.id, studentCode: 'ST-0002', linkPin: '739204', currentLevelId: foundationLevel.id, gender: 'ذكر' },
   });
 
   await prisma.parentStudent.upsert({
@@ -172,21 +173,33 @@ async function main() {
       capacity: 12,
     },
   });
-  await prisma.groupSchedule.createMany({
-    data: [
-      { groupId: group.id, dayOfWeek: 0, startTime: '16:30', durationMinutes: 45 },
-      { groupId: group.id, dayOfWeek: 2, startTime: '16:30', durationMinutes: 45 },
-    ],
-    skipDuplicates: true,
-  }).catch(() => undefined);
+  const existingSchedules = await prisma.groupSchedule.count({ where: { groupId: group.id } });
+  if (!existingSchedules) {
+    await prisma.groupSchedule.createMany({
+      data: [
+        { groupId: group.id, dayOfWeek: 0, startTime: '16:30', durationMinutes: 45 },
+        { groupId: group.id, dayOfWeek: 2, startTime: '16:30', durationMinutes: 45 },
+      ],
+    });
+  }
 
   await prisma.enrollment.upsert({
     where: { studentId_groupId: { studentId: sara.id, groupId: group.id } },
     update: { status: 'ACTIVE' },
     create: { studentId: sara.id, groupId: group.id, status: 'ACTIVE' },
   });
+  await prisma.enrollment.upsert({
+    where: { studentId_groupId: { studentId: muhammad.id, groupId: group.id } },
+    update: { status: 'ACTIVE' },
+    create: { studentId: muhammad.id, groupId: group.id, status: 'ACTIVE' },
+  });
+  await prisma.companionPair.upsert({
+    where: { groupId_studentId: { groupId: group.id, studentId: sara.id } },
+    update: { companionId: muhammad.id, status: 'ACTIVE' },
+    create: { groupId: group.id, studentId: sara.id, companionId: muhammad.id, status: 'ACTIVE' },
+  });
 
-  const session = await prisma.learningSession.create({
+  const session = await prisma.learningSession.findFirst({ where: { groupId: group.id } }) ?? await prisma.learningSession.create({
     data: {
       groupId: group.id,
       teacherId: teacher.id,
@@ -235,8 +248,42 @@ async function main() {
     },
   });
 
-  await prisma.rewardEvent.create({
-    data: { studentId: sara.id, issuedById: teacher.id, kind: 'CROWN', title: 'تاج المواظبة', points: 100, source: 'SEED' },
+  const existingReward = await prisma.rewardEvent.findFirst({ where: { studentId: sara.id, source: 'SEED' } });
+  if (!existingReward) {
+    await prisma.rewardEvent.create({
+      data: { studentId: sara.id, issuedById: teacher.id, kind: 'CROWN', title: 'تاج المواظبة', points: 100, source: 'SEED' },
+    });
+  }
+
+  const existingRecord = await prisma.memorizationRecord.findFirst({ where: { studentId: sara.id } });
+  if (!existingRecord) {
+    await prisma.memorizationRecord.create({
+      data: { studentId: sara.id, teacherId: teacher.id, sessionId: session.id, recordType: 'RECITATION', surahNumber: 68, startVerse: 1, endVerse: 5, teacherNotes: 'تلاوة طيبة مع ضبط المدود.' },
+    });
+  }
+  await prisma.attendance.upsert({
+    where: { sessionId_studentId: { sessionId: session.id, studentId: sara.id } },
+    update: { status: 'PRESENT' },
+    create: { sessionId: session.id, studentId: sara.id, status: 'PRESENT', markedById: teacher.id },
+  });
+  const existingHomework = await prisma.homework.findFirst({ where: { studentId: sara.id } });
+  if (!existingHomework) {
+    await prisma.homework.create({
+      data: { studentId: sara.id, teacherId: teacher.id, sessionId: session.id, title: 'مراجعة سورة القلم 1–10', details: 'سمّعي المقطع على رفيق التسميع قبل الحلقة القادمة.', status: 'ASSIGNED' },
+    });
+  }
+  await prisma.certificate.upsert({
+    where: { verificationCode: 'AZVERIFY1' },
+    update: { status: 'ISSUED', issuedAt: new Date() },
+    create: {
+      studentId: sara.id,
+      title: 'شهادة المواظبة في حلقة التلاوة',
+      description: 'تقديراً للانتظام في الورد والحضور.',
+      certificateNo: 'AZC-2026-0001',
+      verificationCode: 'AZVERIFY1',
+      status: 'ISSUED',
+      issuedAt: new Date(),
+    },
   });
 
   const paidCourse = await prisma.course.findUniqueOrThrow({ where: { code: 'CR-201' } });

@@ -12,3 +12,7 @@ export function studentCode() {
 export function staffCode() {
   return sequentialCode('TC');
 }
+
+export function linkPin() {
+  return String(Math.floor(100000 + Math.random() * 900000));
+}

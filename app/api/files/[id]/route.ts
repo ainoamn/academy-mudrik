@@ -12,7 +12,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
     return new Response(Buffer.from(file.bytes), {
       headers: {
         'content-type': file.mimeType,
-        'content-disposition': `attachment; filename="${encodeURIComponent(file.originalName)}"`,
+        'content-disposition': `${file.mimeType.startsWith('audio/') ? 'inline' : 'attachment'}; filename="${encodeURIComponent(file.originalName)}"`,
         'cache-control': 'private, no-store',
       },
     });

@@ -13,6 +13,12 @@ export async function GET() {
       const studentIds = children.map((c) => c.id);
       const attendance = await prisma.attendance.findMany({ where: { studentId: { in: studentIds } } });
       const present = attendance.filter((a) => a.status === 'PRESENT' || a.status === 'LATE').length;
+      const today = new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Muscat' }));
+      const todayKey = today.toISOString().slice(0, 10);
+      const [wird, warnings] = await Promise.all([
+        prisma.dailyWird.findMany({ where: { studentId: { in: studentIds } }, orderBy: { wirdDate: 'desc' } }),
+        prisma.behaviorEvent.findMany({ where: { studentId: { in: studentIds }, resolvedAt: null, type: { in: ['WARNING', 'DISCIPLINARY_ACTION'] } } }),
+      ]);
       return jsonOk({
         role: user.role,
         name: user.fullName,
@@ -20,11 +26,17 @@ export async function GET() {
           id: child.id,
           name: child.user.fullName,
           level: child.currentLevel?.name,
+          academicStatus: child.academicStatus,
           groups: child.enrollments.map((e) => e.group.name),
+          schedules: child.enrollments.flatMap((e) => e.group.schedules.map((s) => ({ group: e.group.name, dayOfWeek: s.dayOfWeek, startTime: s.startTime, roomCode: e.group.videoRooms?.[0]?.roomCode }))),
+          wirdToday: wird.some((row) => row.studentId === child.id && row.wirdDate.toISOString().slice(0, 10) === todayKey && row.status === 'COMPLETED'),
+          warnings: warnings.filter((row) => row.studentId === child.id).length,
         })),
         metrics: {
           children: children.length,
           attendanceRate: attendance.length ? Math.round((present / attendance.length) * 100) : 0,
+          pendingWird: children.filter((child) => !wird.some((row) => row.studentId === child.id && row.wirdDate.toISOString().slice(0, 10) === todayKey && row.status === 'COMPLETED')).length,
+          openWarnings: warnings.length,
         },
       });
     }

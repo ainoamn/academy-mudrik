@@ -8,7 +8,7 @@ import { RewardPreview } from './academy-programs';
 import { api } from '@/lib/api-client';
 
 type StudentMe = {
-  student: { name: string; currentLevel: { name: string } | null };
+  student: { name: string; currentLevel: { name: string } | null; linkPin?: string; code?: string };
   metrics: { surahCount: number; attendanceRate: number; planProgress: number; achievements: number };
   plan: { newTarget: string | null; revisionTarget: string | null; progressPct: number } | null;
   groups: { group: { name: string; teacher: { fullName: string }; videoRooms: { roomCode: string }[] } }[];
@@ -22,7 +22,7 @@ export function StudentDashboard() {
   const nextGroup = data?.groups[0]?.group;
   return <DashboardShell role="student" activePath="/student" title={`مرحباً بك يا ${name}`} subtitle="هذه مساحتك التعليمية لمتابعة الحلقات والحفظ والمراجعة والإنجازات." userName={name}>
     {error && <div className="form-message">{error}</div>}
-    <div className="callout"><div><strong>مستواك التعليمي الحالي: {data?.student.currentLevel?.name || 'بانتظار الاعتماد'}</strong><p>يمكنك طلب مستوى آخر، وسيتم تقييم مدى مناسبته قبل اعتماده.</p></div><Link className="btn btn-primary" href="/student/level">إدارة المستوى</Link></div>
+    <div className="callout"><div><strong>مستواك التعليمي الحالي: {data?.student.currentLevel?.name || 'بانتظار الاعتماد'}</strong><p>يمكنك طلب مستوى آخر، وسيتم تقييم مدى مناسبته قبل اعتماده. رمز الربط لولي الأمر: {data?.student.linkPin || '—'}</p></div><Link className="btn btn-primary" href="/student/wird">تسجيل ورد اليوم</Link></div>
     <div className="metrics-grid">
       <Metric icon={BookOpen} value={String(data?.metrics.surahCount ?? 0)} label="سورة في سجل الحفظ" />
       <Metric icon={CalendarCheck} value={`${data?.metrics.attendanceRate ?? 0}%`} label="نسبة الحضور" />

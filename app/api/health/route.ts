@@ -3,5 +3,5 @@ import { jsonOk } from '@/lib/http';
 
 export async function GET() {
   await prisma.$queryRaw`SELECT 1`;
-  return jsonOk({ ok: true, service: 'academy-z' });
+  return jsonOk({ ok: true, service: 'academy-mudrik' });
 }

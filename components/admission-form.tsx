@@ -23,6 +23,8 @@ export function AdmissionForm({ initialLevel = '', initialCourse = '' }: { initi
   const [course, setCourse] = useState(initialCourse);
   const [studentAge, setStudentAge] = useState('');
   const [notes, setNotes] = useState('');
+  const [termsAccepted, setTermsAccepted] = useState(false);
+  const [audio, setAudio] = useState<File | null>(null);
   const [error, setError] = useState('');
   const [catalog, setCatalog] = useState<Catalog>({ programs: [], levels: [], courses: [] });
 
@@ -33,8 +35,16 @@ export function AdmissionForm({ initialLevel = '', initialCourse = '' }: { initi
   const submit = async (e: FormEvent) => {
     e.preventDefault();
     if (!name.trim() || !phone.trim()) { setError('يرجى إدخال اسم الطالب ورقم الهاتف.'); return; }
+    if (!termsAccepted) { setError('يجب الموافقة على شروط القبول قبل إرسال الطلب.'); return; }
     setError('');
     try {
+      let recitationFileId: string | undefined;
+      if (audio) {
+        const form = new FormData();
+        form.append('file', audio);
+        const uploaded = await api<{ fileId: string }>('/api/files', { method: 'POST', body: form });
+        recitationFileId = uploaded.fileId;
+      }
       const result = await api<{ requestNumber: string }>('/api/admissions', {
         method: 'POST',
         body: JSON.stringify({
@@ -46,6 +56,8 @@ export function AdmissionForm({ initialLevel = '', initialCourse = '' }: { initi
           desiredLevel,
           courseTitle: course,
           notes,
+          recitationFileId,
+          termsAccepted,
         }),
       });
       setRequestNumber(result.requestNumber);
@@ -72,6 +84,8 @@ export function AdmissionForm({ initialLevel = '', initialCourse = '' }: { initi
               <label className="form-field"><span>الفئة العمرية</span><select value={studentAge} onChange={(e)=>setStudentAge(e.target.value)}><option value="">اختر الفئة العمرية</option><option>أقل من ١٠ سنوات</option><option>١٠–١٥ سنة</option><option>١٦–٢٥ سنة</option><option>أكثر من ٢٥ سنة</option></select></label>
             </div>
             <label className="form-field"><span>ملاحظات إضافية (اختياري)</span><textarea value={notes} onChange={(e)=>setNotes(e.target.value)} rows={4} /></label>
+            <label className="form-field"><span>تلاوة قصيرة لتحديد المستوى (اختياري)</span><input type="file" accept="audio/*" onChange={(e)=>setAudio(e.target.files?.[0] || null)} /></label>
+            <label className="form-field"><span><input type="checkbox" checked={termsAccepted} onChange={(e)=>setTermsAccepted(e.target.checked)} /> أوافق على <Link href="/terms" className="text-link">شروط القبول والمتابعة</Link></span></label>
             {error && <div className="form-message" style={{background:'#fbefed',color:'#943e3e'}}>{error}</div>}
             <div style={{display:'flex',gap:10,alignItems:'center',flexWrap:'wrap',marginTop:22}}><button className="btn btn-primary" type="submit">إرسال طلب الالتحاق <ArrowRight size={14}/></button><span style={{fontSize:9,color:'#98a39c'}}><ShieldCheck size={12} style={{display:'inline',verticalAlign:'middle'}}/> تحفظ البيانات بسرية وتستخدم لغرض القبول فقط.</span></div>
           </form>

@@ -40,7 +40,7 @@ export function LoginForm() {
   return <div className="auth-page">
     <aside className="auth-aside">
       <Brand light />
-      <div className="auth-aside-copy"><span className="eyebrow" style={{background:'rgba(255,255,255,.08)',borderColor:'rgba(255,255,255,.16)',color:'#e5d7b7'}}>بوابتك إلى المعرفة</span><h1>مرحباً بك في<br />أكاديمية ظ.</h1><p>مساحتك التعليمية لمتابعة الحلقات، وتنظيم التعلم، والتواصل مع الأسرة التعليمية في منصة واحدة.</p></div>
+      <div className="auth-aside-copy"><span className="eyebrow" style={{background:'rgba(255,255,255,.08)',borderColor:'rgba(255,255,255,.16)',color:'#e5d7b7'}}>بوابتك إلى المعرفة</span><h1>مرحباً بك في<br />أكاديمية مدرك.</h1><p>مساحتك التعليمية لمتابعة الحلقات، وتنظيم التعلم، والتواصل مع الأسرة التعليمية في منصة واحدة.</p></div>
       <div className="auth-aside-foot">سلطنة عُمان · القرآن الكريم وعلومه</div>
     </aside>
     <main className="auth-main">

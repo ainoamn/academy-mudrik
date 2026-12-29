@@ -28,7 +28,7 @@ export async function getParentChildren(user: SessionUser) {
             include: {
               user: { select: publicUserSelect },
               currentLevel: true,
-              enrollments: { include: { group: { include: { teacher: { select: publicUserSelect }, schedules: true } } } },
+              enrollments: { include: { group: { include: { teacher: { select: publicUserSelect }, schedules: true, videoRooms: true } } } },
             },
           },
         },

@@ -4,10 +4,10 @@ import { BhdAccountIsolation } from '@/components/bhd/BhdAccountIsolation';
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: 'أكاديمية ظ | للقرآن الكريم وعلومه',
+  title: 'أكاديمية مدرك | للقرآن الكريم وعلومه',
   description: 'منصة عُمانية متكاملة لتعليم القرآن الكريم وإدارة الحلقات ومتابعة رحلة الطالب التعليمية.',
-  applicationName: 'أكاديمية ظ',
-  keywords: ['أكاديمية ظ', 'القرآن الكريم', 'تحفيظ القرآن', 'سلطنة عُمان', 'الحلقات القرآنية'],
+  applicationName: 'أكاديمية مدرك',
+  keywords: ['أكاديمية مدرك', 'القرآن الكريم', 'تحفيظ القرآن', 'سلطنة عُمان', 'الحلقات القرآنية'],
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {

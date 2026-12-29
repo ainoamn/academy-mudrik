@@ -15,11 +15,14 @@ type TeacherDash = {
 
 export function TeacherDashboard() {
   const [data, setData] = useState<TeacherDash | null>(null);
+  const [warnings, setWarnings] = useState<{ id: string; title: string; details?: string | null; student?: { user?: { fullName: string } } }[]>([]);
   const [error, setError] = useState('');
   const [message, setMessage] = useState('');
   async function load() {
     const dash = await api<TeacherDash>('/api/dashboard');
     const groups = await api<{ groups: TeacherDash['groups'] }>('/api/groups');
+    const discipline = await api<{ warnings: typeof warnings }>('/api/discipline');
+    setWarnings(discipline.warnings.filter((row) => !(row as { resolvedAt?: string }).resolvedAt));
     setData({ ...dash, groups: groups.groups });
   }
   useEffect(() => { load().catch((err) => setError(err.message)); }, []);
@@ -50,6 +53,10 @@ export function TeacherDashboard() {
         </td></tr>)}
       </tbody></table></div>
       {message && <p>{message}</p>}
+    </section>
+    <section className="panel"><div className="panel-head"><div><h2>إنذارات تحتاج متابعة</h2></div></div>
+      {warnings.slice(0, 6).map((row) => <div className="list-row" key={row.id}><div className="list-copy"><strong>{row.student?.user?.fullName} · {row.title}</strong><small>{row.details}</small></div></div>)}
+      {!warnings.length && <div className="empty-state">لا توجد إنذارات مفتوحة.</div>}
     </section>
   </DashboardShell>;
 }

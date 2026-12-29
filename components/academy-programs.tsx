@@ -38,7 +38,7 @@ export function LevelCatalog() {
 }
 
 export function TeacherRecruitmentIntro() {
-  return <div className="teacher-recruitment-banner"><div className="recruitment-icon"><GraduationCap size={22}/></div><div><strong>انضم إلى هيئة التدريس في أكاديمية ظ</strong><p>نستقبل طلبات المعلمين والمعلمات للعمل التطوعي أو بمقابل، ويُحدد نظام التعاون بعد المراجعة والاعتماد.</p></div><Link href="/teachers/apply" className="btn btn-primary">تقديم طلب تدريس <ArrowLeft size={14}/></Link></div>;
+  return <div className="teacher-recruitment-banner"><div className="recruitment-icon"><GraduationCap size={22}/></div><div><strong>انضم إلى هيئة التدريس في أكاديمية مدرك</strong><p>نستقبل طلبات المعلمين والمعلمات للعمل التطوعي أو بمقابل، ويُحدد نظام التعاون بعد المراجعة والاعتماد.</p></div><Link href="/teachers/apply" className="btn btn-primary">تقديم طلب تدريس <ArrowLeft size={14}/></Link></div>;
 }
 
 export function RewardPreview() {

@@ -18,8 +18,10 @@ export function SiteHeader() {
             <a href="/#about" onClick={close}>عن الأكاديمية</a>
             <a href="/levels" onClick={close}>المستويات التعليمية</a>
             <a href="/courses" onClick={close}>الكورسات</a>
-            <a href="/teachers/apply" onClick={close}>انضم إلى هيئة التدريس</a>
-            <a href="/#journey" onClick={close}>رحلتك التعليمية</a>
+            <a href="/teachers" onClick={close}>هيئة التدريس</a>
+            <a href="/news" onClick={close}>الأخبار</a>
+            <a href="/how-to-register" onClick={close}>طريقة التسجيل</a>
+            <a href="/faq" onClick={close}>الأسئلة الشائعة</a>
             <a href="/#features" onClick={close}>مميزات المنصة</a>
             <a href="/#contact" onClick={close}>تواصل معنا</a>
           </nav>

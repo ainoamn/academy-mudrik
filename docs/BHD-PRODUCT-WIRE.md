@@ -1,4 +1,4 @@
-# ربط أكاديمية ظ بهوية BHD الحية
+# ربط أكاديمية مدرك بهوية BHD الحية
 
 > **المنتج:** `bhd-academy-z` · https://academy-z-one.vercel.app  
 > **الهوية:** https://id.bhd-om.com  

@@ -5,6 +5,7 @@ import { jsonError, jsonOk, AppError } from '@/lib/http';
 import { writeAudit } from '@/lib/audit';
 import { hashPassword } from '@/lib/crypto';
 import { studentCode } from '@/lib/ids';
+import { uniqueLinkPin } from '@/lib/family';
 import { notifyUser } from '@/lib/notifications';
 
 export async function PATCH(request: Request, { params }: { params: Promise<{ id: string }> }) {
@@ -52,6 +53,7 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
           studentProfile: {
             create: {
               studentCode: studentCode(),
+              linkPin: await uniqueLinkPin(),
               requestedLevelId: existing.desiredLevelId,
             },
           },

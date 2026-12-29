@@ -27,6 +27,39 @@ export const admissionSchema = z.object({
   desiredLevel: z.string().optional(),
   courseTitle: z.string().optional(),
   notes: z.string().max(2000).optional(),
+  recitationFileId: z.string().optional(),
+  termsAccepted: z.boolean().optional(),
+});
+
+export const wirdSchema = z.object({
+  studentId: z.string().optional(),
+  newPortion: z.string().trim().max(200).optional(),
+  revisionPortion: z.string().trim().max(200).optional(),
+  recitationPortion: z.string().trim().max(200).optional(),
+  companionStudentId: z.string().optional(),
+  companionAbsentExcused: z.boolean().optional(),
+  notes: z.string().max(500).optional(),
+});
+
+export const excuseSchema = z.object({
+  studentId: z.string().optional(),
+  groupId: z.string().optional(),
+  sessionId: z.string().optional(),
+  excuseDate: z.string().min(8),
+  reason: z.string().trim().min(5).max(1000),
+});
+
+export const supportSchema = z.object({
+  studentId: z.string().optional(),
+  category: z.enum(['GENERAL', 'ATTENDANCE_OBJECTION', 'GRADE_OBJECTION', 'TECHNICAL', 'COMPLAINT']).default('GENERAL'),
+  subject: z.string().trim().min(3).max(160),
+  body: z.string().trim().min(8).max(4000),
+});
+
+export const linkChildSchema = z.object({
+  studentCode: z.string().trim().min(3),
+  linkPin: z.string().trim().regex(/^\d{6}$/),
+  relationship: z.string().optional(),
 });
 
 export const teacherApplicationSchema = z.object({

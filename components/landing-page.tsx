@@ -53,11 +53,11 @@ export function LandingPage() {
                 <span><Globe2 size={14} /> من سلطنة عُمان</span>
               </div>
             </div>
-            <div className="hero-art" aria-label="هوية أكاديمية ظ">
+            <div className="hero-art" aria-label="هوية أكاديمية مدرك">
               <div className="arch-card">
                 <div className="arch-inner">
-                  <div className="arch-seal"><span>ظ</span></div>
-                  <strong>أكاديمية ظ</strong>
+                  <div className="arch-seal"><span>م</span></div>
+                  <strong>أكاديمية مدرك</strong>
                   <small>للقرآن الكريم وعلومه</small>
                 </div>
               </div>
@@ -87,7 +87,7 @@ export function LandingPage() {
             <div className="section-head">
               <span className="section-kicker">هويتنا ورؤيتنا</span>
               <h2>تعليم قرآني أصيل، بإدارة تواكب المستقبل</h2>
-              <p>تسعى أكاديمية ظ إلى توفير بيئة تعليمية متكاملة تعين الطالب على الارتباط بكتاب الله، وتمنح الأسرة والمعلم والإدارة أدوات واضحة لمتابعة العملية التعليمية.</p>
+              <p>تسعى أكاديمية مدرك إلى توفير بيئة تعليمية متكاملة تعين الطالب على الارتباط بكتاب الله، وتمنح الأسرة والمعلم والإدارة أدوات واضحة لمتابعة العملية التعليمية.</p>
             </div>
             <div className="cards-grid">
               <article className="feature-card"><div className="card-icon"><Landmark size={22} /></div><h3>جذور عُمانية</h3><p>هوية بصرية مستلهمة من العمارة العُمانية وقيم المجتمع، بتقديم عصري يليق بمنصة تعليمية وطنية.</p></article>
@@ -142,7 +142,7 @@ export function LandingPage() {
         <section className="section section-white" id="contact">
           <div className="container">
             <div className="cta-band">
-              <div><h2>ابدأ رحلة تعليمية أكثر تنظيماً</h2><p>أنشئ حسابك، وقدّم طلب الالتحاق، وتابع خطواتك عبر منصة أكاديمية ظ.</p></div>
+              <div><h2>ابدأ رحلة تعليمية أكثر تنظيماً</h2><p>أنشئ حسابك، وقدّم طلب الالتحاق، وتابع خطواتك عبر منصة أكاديمية مدرك.</p></div>
               <Link className="btn" href="/teachers/apply">الانضمام كمعلم</Link>
               <Link className="btn" href="/admissions">التسجيل في الأكاديمية <ArrowLeft size={15} /></Link>
             </div>
@@ -153,11 +153,11 @@ export function LandingPage() {
         <div className="container">
           <div className="footer-grid">
             <div><Brand light /><p className="footer-about">منصة تعليمية عُمانية للقرآن الكريم وعلومه، تجمع بين أصالة التعليم وجودة التنظيم وسهولة التقنية.</p></div>
-            <div className="footer-col"><h4>الأكاديمية</h4><a href="/#about">عن الأكاديمية</a><a href="/#programs">البرامج التعليمية</a><a href="/#journey">آلية الالتحاق</a></div>
+            <div className="footer-col"><h4>الأكاديمية</h4><a href="/#about">عن الأكاديمية</a><a href="/#programs">البرامج التعليمية</a><a href="/teachers">هيئة التدريس</a><Link href="/news">الأخبار</Link></div>
             <div className="footer-col"><h4>بوابات المنصة</h4><Link href="/login">تسجيل الدخول</Link><Link href="/levels">المستويات</Link><Link href="/teachers/apply">انضم كمعلم</Link><Link href="/parent">بوابة ولي الأمر</Link><Link href="/student/my-groups">بوابة الطالب</Link></div>
-            <div className="footer-col"><h4>المساعدة</h4><a href="mailto:info@academy-z.om">تواصل معنا</a><a href="/#contact">الدعم والمساندة</a><a href="/#contact">سياسة الخصوصية</a></div>
+            <div className="footer-col"><h4>المساعدة</h4><Link href="/how-to-register">طريقة التسجيل</Link><Link href="/admissions/status">متابعة الطلب</Link><Link href="/faq">الأسئلة الشائعة</Link><Link href="/terms">شروط القبول</Link><Link href="/privacy">الخصوصية</Link><a href="mailto:info@academy-mudrik.om">تواصل معنا</a></div>
           </div>
-          <div className="footer-bottom"><span>© {new Date().getFullYear()} أكاديمية ظ. جميع الحقوق محفوظة.</span><span>سلطنة عُمان · صُممت بهوية عُمانية معاصرة</span></div>
+          <div className="footer-bottom"><span>© {new Date().getFullYear()} أكاديمية مدرك. جميع الحقوق محفوظة.</span><span>سلطنة عُمان · صُممت بهوية عُمانية معاصرة</span></div>
         </div>
       </footer>
     </>

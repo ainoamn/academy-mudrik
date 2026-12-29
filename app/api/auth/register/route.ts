@@ -26,7 +26,7 @@ export async function POST(request: Request) {
         role: body.role,
         status: 'ACTIVE',
         parentProfile: body.role === 'PARENT' ? { create: {} } : undefined,
-        studentProfile: body.role === 'STUDENT' ? { create: { studentCode: studentCode() } } : undefined,
+        studentProfile: body.role === 'STUDENT' ? { create: { studentCode: studentCode(), linkPin: String(Math.floor(100000 + Math.random() * 900000)) } } : undefined,
       },
     });
     await createSession(user.id);

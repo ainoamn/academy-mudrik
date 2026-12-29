@@ -27,6 +27,7 @@ export async function POST(request: Request) {
   try {
     await enforceRateLimit(`admissions:${getClientIp(request)}`, 8, 60 * 60 * 1000);
     const body = parseBody(admissionSchema, await request.json());
+    if (!body.termsAccepted) throw new AppError(400, 'TERMS_REQUIRED', 'يجب الموافقة على شروط القبول قبل إرسال الطلب.');
     const [program, level, course] = await Promise.all([
       body.programName ? prisma.program.findFirst({ where: { name: body.programName } }) : null,
       body.desiredLevel ? prisma.learningLevel.findFirst({ where: { OR: [{ name: body.desiredLevel }, { id: body.desiredLevel }] } }) : null,
@@ -44,6 +45,9 @@ export async function POST(request: Request) {
         desiredLevelId: level?.id,
         requestedCourseId: course?.id,
         notes: body.notes,
+        recitationFileId: body.recitationFileId,
+        termsAccepted: true,
+        termsVersion: '2026-12',
       },
     });
     await writeAudit({ action: 'ADMISSION_SUBMITTED', entityType: 'EnrollmentRequest', entityId: created.id, ipAddress: getClientIp(request) });

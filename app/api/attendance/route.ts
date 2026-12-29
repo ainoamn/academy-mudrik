@@ -5,6 +5,7 @@ import { jsonError, jsonOk, AppError } from '@/lib/http';
 import { parseBody, attendanceSchema } from '@/lib/validation';
 import { notifyUser } from '@/lib/notifications';
 import { publicUserSelect } from '@/lib/safe-user';
+import { evaluateAbsenceDiscipline, resolveAttendanceWarnings } from '@/lib/discipline';
 
 export async function GET(request: Request) {
   try {
@@ -50,6 +51,10 @@ export async function POST(request: Request) {
       for (const link of parents) {
         await notifyUser({ userId: link.parent.userId, title: 'تسجيل غياب', body: 'تم تسجيل غياب لابنك عن إحدى الحصص.' });
       }
+      await evaluateAbsenceDiscipline(body.studentId);
+    }
+    if (body.status === 'PRESENT' || body.status === 'LATE' || body.status === 'EXCUSED') {
+      await resolveAttendanceWarnings(body.studentId);
     }
     return jsonOk({ attendance: record });
   } catch (error) {
