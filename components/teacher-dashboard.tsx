@@ -1,10 +1,11 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import Link from 'next/link';
 import { DashboardShell } from './dashboard-shell';
 import { Users, BookOpen, Check, UserRoundX } from 'lucide-react';
 import { api } from '@/lib/api-client';
+import { useLiveQuery } from '@/lib/use-live-query';
 import { useLocale } from './locale-provider';
 
 type TeacherDash = {
@@ -17,18 +18,16 @@ type TeacherDash = {
 export function TeacherDashboard() {
   const { locale, pick } = useLocale();
   const en = locale === 'en';
-  const [data, setData] = useState<TeacherDash | null>(null);
-  const [warnings, setWarnings] = useState<{ id: string; title: string; details?: string | null; student?: { user?: { fullName: string } } }[]>([]);
-  const [error, setError] = useState('');
+  const dash = useLiveQuery<TeacherDash>('/api/dashboard');
+  const groups = useLiveQuery<{ groups: TeacherDash['groups'] }>('/api/groups');
+  const discipline = useLiveQuery<{ warnings: { id: string; title: string; details?: string | null; resolvedAt?: string; student?: { user?: { fullName: string } } }[] }>('/api/discipline');
+  const data = dash.data ? { ...dash.data, groups: groups.data?.groups || dash.data.groups } : null;
+  const warnings = (discipline.data?.warnings || []).filter((row) => !row.resolvedAt);
+  const error = dash.error || groups.error || discipline.error;
   const [message, setMessage] = useState('');
   async function load() {
-    const dash = await api<TeacherDash>('/api/dashboard');
-    const groups = await api<{ groups: TeacherDash['groups'] }>('/api/groups');
-    const discipline = await api<{ warnings: typeof warnings }>('/api/discipline');
-    setWarnings(discipline.warnings.filter((row) => !(row as { resolvedAt?: string }).resolvedAt));
-    setData({ ...dash, groups: groups.groups });
+    await Promise.all([dash.load(), groups.load(), discipline.load()]);
   }
-  useEffect(() => { load().catch((err) => setError(err.message)); }, []);
 
   async function mark(sessionId: string, studentId: string, status: 'PRESENT' | 'ABSENT') {
     try {
@@ -40,7 +39,7 @@ export function TeacherDashboard() {
   }
 
   const group = data?.groups[0];
-  const sessionId = data?.todaySession?.id || group?.sessions[0]?.id;
+  const sessionId = data?.todaySession?.id || group?.sessions?.[0]?.id;
   return <DashboardShell role="teacher" activePath="/teacher" title={en ? 'Teacher dashboard' : 'لوحة المعلم'} subtitle={en ? 'Manage circles, students, attendance, and assessments from one workspace.' : 'إدارة الحلقات والطلاب والحضور والتقييمات من مساحة عمل واحدة.'} userName={data?.name || (en ? 'Teacher' : 'المعلم')}>
     {error && <div className="form-message">{error}</div>}
     <div className="callout"><div><strong>{group?.name || pick('لا توجد حلقة مسندة', 'No circle assigned')}</strong><p>{pick('يمكن فتح الفصل المباشر بعد التحقق من الاعتماد.', 'The live classroom opens after the account is verified.')}</p></div><Link href="/teacher/groups" className="btn btn-primary">{pick('إدارة الحلقات', 'Manage circles')}</Link></div>

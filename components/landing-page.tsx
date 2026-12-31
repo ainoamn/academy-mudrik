@@ -142,8 +142,8 @@ export function LandingPage() {
         <div className="container">
           <div className="footer-grid">
             <div><Brand light /><p className="footer-about">{t('footerAbout')}</p></div>
-            <div className="footer-col"><h4>{t('footerAcademy')}</h4><a href="/#about">{t('navAbout')}</a><a href="/#programs">{t('footerPrograms')}</a><a href="/teachers">{t('navTeachers')}</a><Link href="/news">{t('navNews')}</Link></div>
-            <div className="footer-col"><h4>{t('footerPortals')}</h4><Link href="/login">{t('login')}</Link><Link href="/levels">{t('footerLevels')}</Link><Link href="/teachers/apply">{t('footerJoinTeacher')}</Link><Link href="/parent">{t('footerParent')}</Link><Link href="/student/my-groups">{t('footerStudent')}</Link></div>
+            <div className="footer-col"><h4>{t('footerAcademy')}</h4><Link href="/#about">{t('navAbout')}</Link><Link href="/#programs">{t('footerPrograms')}</Link><Link href="/teachers">{t('navTeachers')}</Link><Link href="/news">{t('navNews')}</Link></div>
+            <div className="footer-col"><h4>{t('footerPortals')}</h4><Link href="/login">{t('login')}</Link><Link href="/ADMIN">{t('adminEntry')}</Link><Link href="/levels">{t('footerLevels')}</Link><Link href="/teachers/apply">{t('footerJoinTeacher')}</Link><Link href="/parent">{t('footerParent')}</Link><Link href="/student/my-groups">{t('footerStudent')}</Link></div>
             <div className="footer-col"><h4>{t('footerHelp')}</h4><Link href="/how-to-register">{t('navHow')}</Link><Link href="/admissions/status">{t('footerStatus')}</Link><Link href="/faq">{t('navFaq')}</Link><Link href="/terms">{t('footerTerms')}</Link><Link href="/privacy">{t('footerPrivacy')}</Link><Link href="/assistant">{t('navAssistant')}</Link><a href="mailto:info@academy-mudrik.om">{t('navContact')}</a></div>
           </div>
           <div className="footer-bottom"><span>© {new Date().getFullYear()} {t('academy')}. {t('footerRights')}</span><span>{t('footerCountry')}</span></div>

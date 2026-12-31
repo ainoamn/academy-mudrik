@@ -11,6 +11,6 @@ describe('assistant and locale helpers', () => {
 
   it('converts OMR to baisa and translates the academy name', () => {
     expect(omrToBaisa('18.000')).toBe(18000);
-    expect(translate('en', 'academy')).toBe('Academy Mudrik');
+    expect(translate('en', 'academy')).toBe('Madrak Academy');
   });
 });

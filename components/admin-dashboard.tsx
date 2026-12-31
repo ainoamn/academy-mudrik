@@ -1,10 +1,10 @@
 'use client';
 
-import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { DashboardShell } from './dashboard-shell';
 import { Users, GraduationCap, BookOpen, Check, X } from 'lucide-react';
 import { api } from '@/lib/api-client';
+import { useLiveQuery } from '@/lib/use-live-query';
 import { useLocale } from './locale-provider';
 
 type AdminDash = {
@@ -25,18 +25,12 @@ type Admission = {
 export function AdminDashboard() {
   const { locale, pick } = useLocale();
   const en = locale === 'en';
-  const [data, setData] = useState<AdminDash | null>(null);
-  const [requests, setRequests] = useState<Admission[]>([]);
-  const [error, setError] = useState('');
-  async function load() {
-    const [dash, admissions] = await Promise.all([
-      api<AdminDash>('/api/dashboard'),
-      api<{ requests: Admission[] }>('/api/admissions'),
-    ]);
-    setData(dash);
-    setRequests(admissions.requests.filter((row) => row.status === 'NEW' || row.status === 'UNDER_REVIEW' || row.status === 'NEEDS_ASSESSMENT'));
-  }
-  useEffect(() => { load().catch((err) => setError(err.message)); }, []);
+  const dash = useLiveQuery<AdminDash>('/api/dashboard');
+  const admissions = useLiveQuery<{ requests: Admission[] }>('/api/admissions');
+  const data = dash.data;
+  const requests = (admissions.data?.requests || []).filter((row) => row.status === 'NEW' || row.status === 'UNDER_REVIEW' || row.status === 'NEEDS_ASSESSMENT');
+  const error = dash.error || admissions.error;
+  async function load() { await Promise.all([dash.load(), admissions.load()]); }
 
   async function review(id: string, status: 'ACCEPTED' | 'REJECTED' | 'NEEDS_ASSESSMENT') {
     await api(`/api/admissions/${id}`, { method: 'PATCH', body: JSON.stringify({ status }) });

@@ -1,9 +1,9 @@
 'use client';
 
-import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { ArrowLeft, BookOpen, CheckCircle2, Crown, GraduationCap, HeartHandshake, Medal, Star, Users } from 'lucide-react';
 import { api } from '@/lib/api-client';
+import { useLiveQuery } from '@/lib/use-live-query';
 import { useLocale } from './locale-provider';
 
 type Catalog = {
@@ -28,11 +28,8 @@ const courseEn: Record<string, string> = {
 export function LevelCatalog() {
   const { locale } = useLocale();
   const en = locale === 'en';
-  const [catalog, setCatalog] = useState<Catalog>({ levels: [], courses: [] });
-  const [error, setError] = useState('');
-  useEffect(() => {
-    api<Catalog>('/api/catalog').then(setCatalog).catch((err) => setError(err.message));
-  }, []);
+  const { data, error } = useLiveQuery<Catalog>('/api/catalog');
+  const catalog = data || { levels: [], courses: [] };
 
   return <main className="container catalog-page">
     <div className="catalog-intro"><span className="section-kicker">{en ? 'Tracks and levels' : 'المسارات والمستويات'}</span><h1>{en ? 'Choose the right starting point' : 'اختر نقطة البداية المناسبة لك'}</h1><p>{en ? 'The student may choose a preferred level. Admission then continues with an academic assessment to confirm the level and plan.' : 'يستطيع الطالب اختيار المستوى الذي يرغب فيه. ويُستكمل الالتحاق بتقييم أكاديمي للتأكد من مناسبة المستوى والخطة التعليمية.'}</p></div>
@@ -57,7 +54,7 @@ export function LevelCatalog() {
 export function TeacherRecruitmentIntro() {
   const { locale } = useLocale();
   const en = locale === 'en';
-  return <div className="teacher-recruitment-banner"><div className="recruitment-icon"><GraduationCap size={22}/></div><div><strong>{en ? 'Join the Academy Mudrik teaching staff' : 'انضم إلى هيئة التدريس في أكاديمية مدرك'}</strong><p>{en ? 'We receive teacher applications for voluntary or paid work. The cooperation model is set after review and approval.' : 'نستقبل طلبات المعلمين والمعلمات للعمل التطوعي أو بمقابل، ويُحدد نظام التعاون بعد المراجعة والاعتماد.'}</p></div><Link href="/teachers/apply" className="btn btn-primary">{en ? 'Apply to teach' : 'تقديم طلب تدريس'} <ArrowLeft size={14}/></Link></div>;
+  return <div className="teacher-recruitment-banner"><div className="recruitment-icon"><GraduationCap size={22}/></div><div><strong>{en ? 'Join the Madrak Academy teaching staff' : 'انضم إلى هيئة التدريس في أكاديمية مدرك'}</strong><p>{en ? 'We receive teacher applications for voluntary or paid work. The cooperation model is set after review and approval.' : 'نستقبل طلبات المعلمين والمعلمات للعمل التطوعي أو بمقابل، ويُحدد نظام التعاون بعد المراجعة والاعتماد.'}</p></div><Link href="/teachers/apply" className="btn btn-primary">{en ? 'Apply to teach' : 'تقديم طلب تدريس'} <ArrowLeft size={14}/></Link></div>;
 }
 
 export function RewardPreview() {

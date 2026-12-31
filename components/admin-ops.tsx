@@ -1,8 +1,9 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { DashboardShell } from './dashboard-shell';
 import { api } from '@/lib/api-client';
+import { useLiveQuery } from '@/lib/use-live-query';
 import { useLocale } from './locale-provider';
 
 export function AdminOps({ section }: { section: string }) {
@@ -21,12 +22,11 @@ export function AdminOps({ section }: { section: string }) {
 
 function UsersBoard() {
   const { pick } = useLocale();
-  const [users, setUsers] = useState<any[]>([]);
+  const { data, error, load } = useLiveQuery<{ users: any[] }>('/api/users');
+  const users = data?.users || [];
   const [message, setMessage] = useState('');
-  async function load() { setUsers((await api<{ users: any[] }>('/api/users')).users); }
-  useEffect(() => { load().catch((err) => setMessage(err.message)); }, []);
   return <section className="panel">
-    {message && <div className="form-message">{message}</div>}
+    {(message || error) && <div className="form-message">{message || error}</div>}
     <div className="table-wrap"><table className="data-table"><thead><tr><th>{pick('الاسم', 'Name')}</th><th>{pick('الهاتف', 'Phone')}</th><th>{pick('الدور', 'Role')}</th><th>{pick('الحالة', 'Status')}</th><th>{pick('إجراء', 'Action')}</th></tr></thead><tbody>
       {users.map((row) => <tr key={row.id}><td>{row.fullName}</td><td>{row.phone}</td><td>{row.role}</td><td>{row.status}</td><td>
         <button className="action-btn" onClick={async () => { await api('/api/users', { method: 'PATCH', body: JSON.stringify({ id: row.id, status: row.status === 'ACTIVE' ? 'SUSPENDED' : 'ACTIVE' }) }); await load(); }}>{row.status === 'ACTIVE' ? pick('إيقاف', 'Suspend') : pick('تفعيل', 'Activate')}</button>
@@ -37,26 +37,21 @@ function UsersBoard() {
 
 function ReportsBoard() {
   const { pick } = useLocale();
-  const [data, setData] = useState<any>(null);
-  const [students, setStudents] = useState<any[]>([]);
+  const reports = useLiveQuery<any>('/api/reports');
+  const groups = useLiveQuery<{ groups: any[] }>('/api/groups');
+  const data = reports.data;
+  const students = (groups.data?.groups || []).flatMap((group) => group.enrollments.map((row: any) => row.student));
   const [studentId, setStudentId] = useState('');
   const [title, setTitle] = useState(pick('شهادة إتمام حلقة', 'Circle completion certificate'));
   const [message, setMessage] = useState('');
-  async function load() {
-    const [reports, groups] = await Promise.all([api('/api/reports'), api<{ groups: any[] }>('/api/groups')]);
-    setData(reports);
-    const rows = groups.groups.flatMap((group) => group.enrollments.map((row: any) => row.student));
-    setStudents(rows);
-    setStudentId((current) => current || rows[0]?.id || '');
-  }
-  useEffect(() => { load().catch(() => undefined); }, []);
+  const selectedStudent = studentId || students[0]?.id || '';
   return <>
     {message && <div className="form-message">{message}</div>}
     <section className="panel" style={{ marginBottom: 16 }}>
       <div className="panel-head"><div><h2>{pick('إصدار شهادة', 'Issue a certificate')}</h2></div></div>
-      <label className="form-field"><span>{pick('الطالب', 'Student')}</span><select value={studentId} onChange={(e) => setStudentId(e.target.value)}>{students.map((row) => <option key={row.id} value={row.id}>{row.user.fullName}</option>)}</select></label>
+      <label className="form-field"><span>{pick('الطالب', 'Student')}</span><select value={selectedStudent} onChange={(e) => setStudentId(e.target.value)}>{students.map((row) => <option key={row.id} value={row.id}>{row.user.fullName}</option>)}</select></label>
       <label className="form-field"><span>{pick('عنوان الشهادة', 'Certificate title')}</span><input value={title} onChange={(e) => setTitle(e.target.value)} /></label>
-      <button className="btn btn-primary" onClick={async () => { const result = await api<{ certificate: { verificationCode: string } }>('/api/certificates', { method: 'POST', body: JSON.stringify({ studentId, title }) }); setMessage(pick(`صدرت الشهادة. رمز التحقق ${result.certificate.verificationCode}`, `Certificate issued. Verification code ${result.certificate.verificationCode}`)); }}>{pick('إصدار', 'Issue')}</button>
+      <button className="btn btn-primary" onClick={async () => { const result = await api<{ certificate: { verificationCode: string } }>('/api/certificates', { method: 'POST', body: JSON.stringify({ studentId: selectedStudent, title }) }); setMessage(pick(`صدرت الشهادة. رمز التحقق ${result.certificate.verificationCode}`, `Certificate issued. Verification code ${result.certificate.verificationCode}`)); }}>{pick('إصدار', 'Issue')}</button>
     </section>
     <div className="metrics-grid">
       <div className="metric-card"><strong>{data?.metrics.students ?? 0}</strong><small>{pick('الطلاب', 'Students')}</small></div>
@@ -73,8 +68,7 @@ function ReportsBoard() {
 
 function SettingsBoard() {
   const { pick } = useLocale();
-  const [data, setData] = useState<any>(null);
-  useEffect(() => { api('/api/settings').then(setData).catch(() => undefined); }, []);
+  const { data } = useLiveQuery<any>('/api/settings');
   const items = data?.integrations || {};
   return <section className="panel">
     <div className="list-row"><div className="list-copy"><strong>{pick('الفصل المباشر LiveKit', 'Live classroom LiveKit')}</strong><small>{items.livekit ? pick('مضبوط', 'Configured') : pick('بانتظار المفاتيح', 'Waiting for keys')}</small></div></div>
@@ -88,12 +82,10 @@ function SettingsBoard() {
 
 function PlacementBoard() {
   const { pick } = useLocale();
-  const [data, setData] = useState<any>(null);
+  const { data, error, load } = useLiveQuery<any>('/api/placement/suggest');
   const [message, setMessage] = useState('');
-  async function load() { setData(await api('/api/placement/suggest')); }
-  useEffect(() => { load().catch((err) => setMessage(err.message)); }, []);
   return <>
-    {message && <div className="form-message">{message}</div>}
+    {(message || error) && <div className="form-message">{message || error}</div>}
     <section className="panel"><div className="panel-head"><div><h2>{pick('طلاب بلا حلقة', 'Students without a circle')}</h2><p>{pick('يُقترح الصف حسب المستوى المعتمد والسعة المتبقية.', 'The class is suggested by approved level and remaining capacity.')}</p></div></div>
       {(data?.suggestions || []).map((row: any) => <div className="list-row" key={row.studentId}><div className="list-copy"><strong>{row.name} · {row.level || pick('بدون مستوى', 'No level')}</strong><small>{row.matches[0] ? `${row.matches[0].name} · ${row.matches[0].seats} ${pick('مقاعد', 'seats')}` : pick('لا توجد حلقة مطابقة حالياً', 'No matching circle right now')}</small></div>
         {row.matches[0] && <button className="action-btn" onClick={async () => { await api('/api/placement/suggest', { method: 'POST', body: JSON.stringify({ studentId: row.studentId, groupId: row.matches[0].id }) }); setMessage(pick('تم تسكين الطالب في الحلقة المقترحة.', 'Student placed in the suggested circle.')); await load(); }}>{pick('تسكين', 'Place')}</button>}

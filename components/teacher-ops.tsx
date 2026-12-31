@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { DashboardShell } from './dashboard-shell';
 import { api } from '@/lib/api-client';
+import { useLiveQuery } from '@/lib/use-live-query';
 import { useLocale } from './locale-provider';
 
 export function TeacherOps({ section }: { section: string }) {
@@ -24,16 +25,16 @@ export function TeacherOps({ section }: { section: string }) {
 
 function AttendanceBoard() {
   const { pick } = useLocale();
-  const [groups, setGroups] = useState<any[]>([]);
-  const [sessions, setSessions] = useState<any[]>([]);
+  const groupsQuery = useLiveQuery<{ groups: any[] }>('/api/groups');
+  const attendanceQuery = useLiveQuery<{ sessions: any[] }>('/api/attendance');
+  const groups = groupsQuery.data?.groups || [];
+  const sessions = attendanceQuery.data?.sessions || [];
   const [message, setMessage] = useState('');
-  useEffect(() => {
-    Promise.all([api<{ groups: any[] }>('/api/groups'), api<{ sessions: any[] }>('/api/attendance')]).then(([g, a]) => { setGroups(g.groups); setSessions(a.sessions); }).catch((err) => setMessage(err.message));
-  }, []);
+  const loadError = groupsQuery.error || attendanceQuery.error;
   const group = groups[0];
   const sessionId = sessions[0]?.id;
   return <section className="panel">
-    {message && <div className="form-message">{message}</div>}
+    {(message || loadError) && <div className="form-message">{message || loadError}</div>}
     <div className="table-wrap"><table className="data-table"><thead><tr><th>{pick('الطالب', 'Student')}</th><th>{pick('الحضور', 'Attendance')}</th></tr></thead><tbody>
       {(group?.enrollments || []).map((row: any) => <tr key={row.student.id}><td>{row.student.user.fullName}</td><td>
         <button className="action-btn" disabled={!sessionId} onClick={() => api('/api/attendance', { method: 'POST', body: JSON.stringify({ sessionId, studentId: row.student.id, status: 'PRESENT' }) }).then(() => setMessage(pick('تم حفظ الحضور.', 'Attendance saved.')))}>{pick('حاضر', 'Present')}</button>
@@ -46,20 +47,18 @@ function AttendanceBoard() {
 
 function WirdReview() {
   const { pick } = useLocale();
-  const [records, setRecords] = useState<any[]>([]);
-  useEffect(() => { api<{ records: any[] }>('/api/wird').then((result) => setRecords(result.records)).catch(() => undefined); }, []);
+  const { data } = useLiveQuery<{ records: any[] }>('/api/wird');
+  const records = data?.records || [];
   return <section className="panel">{records.map((row) => <div className="list-row" key={row.id}><div className="list-copy"><strong>{row.student?.user?.fullName} · {String(row.wirdDate).slice(0, 10)}</strong><small>{row.newPortion || row.revisionPortion || row.status}</small></div></div>)}{!records.length && <div className="empty-state">{pick('لا يوجد ورد مسجّل بعد.', 'No wird recorded yet.')}</div>}</section>;
 }
 
 function TeacherDiscipline() {
   const { pick } = useLocale();
-  const [excuses, setExcuses] = useState<any[]>([]);
-  const [warnings, setWarnings] = useState<any[]>([]);
-  async function load() {
-    const [e, d] = await Promise.all([api<{ excuses: any[] }>('/api/excuses'), api<{ warnings: any[] }>('/api/discipline')]);
-    setExcuses(e.excuses); setWarnings(d.warnings);
-  }
-  useEffect(() => { load().catch(() => undefined); }, []);
+  const excuseQuery = useLiveQuery<{ excuses: any[] }>('/api/excuses');
+  const warningQuery = useLiveQuery<{ warnings: any[] }>('/api/discipline');
+  const excuses = excuseQuery.data?.excuses || [];
+  const warnings = warningQuery.data?.warnings || [];
+  async function load() { await Promise.all([excuseQuery.load(), warningQuery.load()]); }
   return <>
     <section className="panel"><div className="panel-head"><div><h2>{pick('طلبات العذر', 'Excuse requests')}</h2></div></div>{excuses.map((row) => <div className="list-row" key={row.id}><div className="list-copy"><strong>{row.student?.user?.fullName}</strong><small>{row.reason} · {row.status}</small></div>{row.status === 'PENDING' && <><button className="action-btn" onClick={async () => { await api(`/api/excuses/${row.id}`, { method: 'PATCH', body: JSON.stringify({ status: 'APPROVED' }) }); await load(); }}>{pick('قبول', 'Accept')}</button><button className="action-btn" onClick={async () => { await api(`/api/excuses/${row.id}`, { method: 'PATCH', body: JSON.stringify({ status: 'REJECTED' }) }); await load(); }}>{pick('رفض', 'Reject')}</button></>}</div>)}</section>
     <section className="panel"><div className="panel-head"><div><h2>{pick('الإنذارات', 'Warnings')}</h2></div></div>{warnings.map((row) => <div className="list-row" key={row.id}><div className="list-copy"><strong>{row.student?.user?.fullName} · {row.title}</strong><small>{row.details}</small></div></div>)}</section>
@@ -68,7 +67,10 @@ function TeacherDiscipline() {
 
 function EvaluationForm() {
   const { pick } = useLocale();
-  const [groups, setGroups] = useState<any[]>([]);
+  const groupQuery = useLiveQuery<{ groups: any[] }>('/api/groups');
+  const recordQuery = useLiveQuery<{ records: any[] }>('/api/assessments');
+  const groups = groupQuery.data?.groups || [];
+  const records = recordQuery.data?.records || [];
   const [studentId, setStudentId] = useState('');
   const [score, setScore] = useState('90');
   const [notes, setNotes] = useState('');
@@ -76,14 +78,8 @@ function EvaluationForm() {
   const [startVerse, setStart] = useState('1');
   const [endVerse, setEnd] = useState('5');
   const [message, setMessage] = useState('');
-  const [records, setRecords] = useState<any[]>([]);
-  async function load() {
-    const [groupData, rec] = await Promise.all([api<{ groups: any[] }>('/api/groups'), api<{ records: any[] }>('/api/assessments')]);
-    setGroups(groupData.groups);
-    setStudentId((current) => current || groupData.groups[0]?.enrollments[0]?.student.id || '');
-    setRecords(rec.records);
-  }
-  useEffect(() => { load().catch(() => undefined); }, []);
+  async function load() { await Promise.all([groupQuery.load(), recordQuery.load()]); }
+  useEffect(() => { if (!studentId && groups[0]?.enrollments[0]?.student.id) setStudentId(groups[0].enrollments[0].student.id); }, [groups, studentId]);
   const students = groups.flatMap((group) => group.enrollments.map((row: any) => row.student));
   return <>
     <section className="panel">
@@ -103,9 +99,8 @@ function EvaluationForm() {
 
 function TeacherSupport() {
   const { pick } = useLocale();
-  const [tickets, setTickets] = useState<any[]>([]);
+  const { data, load } = useLiveQuery<{ tickets: any[] }>('/api/support');
+  const tickets = data?.tickets || [];
   const [reply, setReply] = useState('');
-  async function load() { const result = await api<{ tickets: any[] }>('/api/support'); setTickets(result.tickets); }
-  useEffect(() => { load().catch(() => undefined); }, []);
   return <section className="panel">{tickets.map((row) => <div className="list-row" key={row.id}><div className="list-copy"><strong>{row.subject}</strong><small>{row.body}</small></div><input value={reply} onChange={(e) => setReply(e.target.value)} placeholder={pick('الرد', 'Reply')} /><button className="action-btn" onClick={async () => { await api(`/api/support/${row.id}`, { method: 'PATCH', body: JSON.stringify({ staffReply: reply }) }); setReply(''); await load(); }}>{pick('رد', 'Reply')}</button></div>)}</section>;
 }

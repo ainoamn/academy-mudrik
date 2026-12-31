@@ -1,3 +1,4 @@
+import { cache } from 'react';
 import { cookies } from 'next/headers';
 import { NextResponse } from 'next/server';
 import { AccountStatus, User, UserRole } from '@prisma/client';
@@ -7,8 +8,17 @@ import { AppError } from './http';
 
 export const SESSION_COOKIE = 'az_session';
 export const SESSION_MAX_AGE_SEC = 60 * 60 * 24 * 40;
-
 export type SessionUser = Pick<User, 'id' | 'fullName' | 'email' | 'phone' | 'role' | 'status' | 'preferredLanguage' | 'bhdSub'>;
+const SESSION_CACHE_TTL_MS = 20_000;
+const sessionCache = new Map<string, { user: SessionUser | null; at: number }>();
+
+export function invalidateSessionCache(token?: string) {
+  if (!token) {
+    sessionCache.clear();
+    return;
+  }
+  sessionCache.delete(sha256(token));
+}
 
 export function sessionCookieOptions(expiresAt: Date) {
   return {
@@ -52,6 +62,7 @@ export async function destroySession() {
   const store = await cookies();
   const token = store.get(SESSION_COOKIE)?.value;
   if (token) {
+    invalidateSessionCache(token);
     await prisma.authSession.updateMany({
       where: { tokenHash: sha256(token), revokedAt: null },
       data: { revokedAt: new Date() },
@@ -60,27 +71,32 @@ export async function destroySession() {
   store.set(SESSION_COOKIE, '', { httpOnly: true, path: '/', expires: new Date(0) });
 }
 
-export async function getSessionUser(): Promise<SessionUser | null> {
+export const getSessionUser = cache(async (): Promise<SessionUser | null> => {
   const store = await cookies();
   const token = store.get(SESSION_COOKIE)?.value;
   if (!token) return null;
+  const tokenHash = sha256(token);
+  const cached = sessionCache.get(tokenHash);
+  if (cached && Date.now() - cached.at < SESSION_CACHE_TTL_MS) return cached.user;
   const session = await prisma.authSession.findUnique({
-    where: { tokenHash: sha256(token) },
+    where: { tokenHash },
     include: { user: true },
   });
-  if (!session || session.revokedAt || session.expiresAt < new Date()) return null;
-  if (session.user.status !== 'ACTIVE') return null;
-  return {
-    id: session.user.id,
-    fullName: session.user.fullName,
-    email: session.user.email,
-    phone: session.user.phone,
-    role: session.user.role,
-    status: session.user.status,
-    preferredLanguage: session.user.preferredLanguage,
-    bhdSub: session.user.bhdSub,
-  };
-}
+  const user = !session || session.revokedAt || session.expiresAt < new Date() || session.user.status !== 'ACTIVE'
+    ? null
+    : {
+      id: session.user.id,
+      fullName: session.user.fullName,
+      email: session.user.email,
+      phone: session.user.phone,
+      role: session.user.role,
+      status: session.user.status,
+      preferredLanguage: session.user.preferredLanguage,
+      bhdSub: session.user.bhdSub,
+    };
+  sessionCache.set(tokenHash, { user, at: Date.now() });
+  return user;
+});
 
 export async function requireUser(roles?: UserRole[]) {
   const user = await getSessionUser();

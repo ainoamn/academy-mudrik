@@ -11,6 +11,7 @@ import {
   tabMayClaimProductCookie,
 } from "@/lib/identity/client";
 import { loadBhdIdentity } from "@/lib/identity/bhd-browser";
+import { fetchAuthMe } from "@/lib/auth-me";
 import { boundWindowToken, readActiveAu, setActiveAu } from "@/lib/identity/window-session";
 import { useEffect, useTransition } from "react";
 import { useRouter } from "next/navigation";
@@ -51,10 +52,7 @@ export function BhdSilentSso() {
         const au = readActiveAu();
         if (au) setActiveAu(au);
 
-        const localResponse = await fetch("/api/auth/me", { cache: "no-store", credentials: "include" });
-        const local = (await localResponse.json().catch(() => ({}))) as {
-          user?: { id?: string; email?: string } | null;
-        };
+        const local = await fetchAuthMe();
         if (cancelled) return;
 
         if (local.user?.id && au && local.user.id === au) {

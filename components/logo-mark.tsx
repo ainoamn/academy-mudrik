@@ -1,8 +1,12 @@
 export function LogoMark({
+  variant = 'color',
   title = 'أكاديمية مدرك',
 }: {
   variant?: 'color' | 'light';
   title?: string;
 }) {
-  return <img src="/brand/app-icon.png?v=mudrik" alt={title} width={128} height={128} />;
+  const src = variant === 'light'
+    ? '/brand/logo-mark-light.png?v=madrak'
+    : '/brand/logo-mark.png?v=madrak';
+  return <img src={src} alt={title} width={128} height={128} />;
 }

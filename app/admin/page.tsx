@@ -1,2 +1,5 @@
-import { AdminDashboard } from '@/components/admin-dashboard';
-export default function AdminPage() { return <AdminDashboard />; }
+import { AdminConsole } from '@/components/admin-console';
+
+export default function AdminPage() {
+  return <AdminConsole section="overview" />;
+}

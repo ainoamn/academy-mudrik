@@ -3,41 +3,35 @@
 import { useEffect, useState } from 'react';
 import { DashboardShell } from './dashboard-shell';
 import { api } from '@/lib/api-client';
+import { useLiveQuery } from '@/lib/use-live-query';
 import { useLocale } from './locale-provider';
 import { homeworkLabel } from '@/lib/i18n/labels';
 
 export function HomeworkBoard({ role }: { role: 'student' | 'parent' | 'teacher' | 'admin' }) {
   const { locale, pick } = useLocale();
   const en = locale === 'en';
-  const [rows, setRows] = useState<any[]>([]);
-  const [groups, setGroups] = useState<any[]>([]);
+  const homeworkQuery = useLiveQuery<{ homework: any[] }>('/api/homework');
+  const groupQuery = useLiveQuery<{ groups: any[] }>(role === 'teacher' || role === 'admin' ? '/api/groups' : null);
+  const meQuery = useLiveQuery<{ student: { name: string } }>(role === 'student' ? '/api/students/me' : null);
+  const rows = homeworkQuery.data?.homework || [];
+  const groups = groupQuery.data?.groups || [];
   const [studentId, setStudentId] = useState('');
   const [title, setTitle] = useState('');
   const [details, setDetails] = useState('');
   const [dueAt, setDueAt] = useState('');
   const [notes, setNotes] = useState('');
   const [message, setMessage] = useState('');
-  const [name, setName] = useState('');
+  const name = meQuery.data?.student.name || '';
 
   async function load() {
-    const result = await api<{ homework: any[] }>('/api/homework');
-    setRows(result.homework);
-    if (role === 'teacher' || role === 'admin') {
-      const groupData = await api<{ groups: any[] }>('/api/groups');
-      setGroups(groupData.groups);
-      setStudentId((current) => current || groupData.groups[0]?.enrollments?.[0]?.student?.id || '');
-    }
-    if (role === 'student') {
-      const me = await api<{ student: { name: string } }>('/api/students/me');
-      setName(me.student.name);
-    }
+    await Promise.all([homeworkQuery.load(), groupQuery.load(), meQuery.load()]);
   }
-  useEffect(() => { load().catch((err) => setMessage(err.message)); }, [role]);
+  useEffect(() => { if (!studentId && groups[0]?.enrollments?.[0]?.student?.id) setStudentId(groups[0].enrollments[0].student.id); }, [groups, studentId]);
   const students = groups.flatMap((group) => (group.enrollments || []).map((row: any) => row.student));
   const fallbackName = role === 'teacher' ? pick('المعلم', 'Teacher') : role === 'parent' ? pick('ولي الأمر', 'Parent') : pick('مستخدم الأكاديمية', 'Academy user');
 
   return <DashboardShell role={role} activePath={`/${role}/homework`} title={pick('الواجبات', 'Homework')} subtitle={pick('إسناد الواجب، تسليمه، ومراجعته مع إشعار ولي الأمر.', 'Assign, submit, and review homework, with a notice to the parent.')} userName={name || fallbackName}>
-    {message && <div className="form-message">{message}</div>}
+    {(message || homeworkQuery.error) && <div className="form-message">{message || homeworkQuery.error}</div>}
     {(role === 'teacher' || role === 'admin') && <section className="panel" style={{ marginBottom: 16 }}>
       <div className="panel-head"><div><h2>{pick('إسناد واجب', 'Assign homework')}</h2></div></div>
       <label className="form-field"><span>{pick('الطالب', 'Student')}</span><select value={studentId} onChange={(e) => setStudentId(e.target.value)}>{students.map((row: any) => <option key={row.id} value={row.id}>{row.user.fullName}</option>)}</select></label>

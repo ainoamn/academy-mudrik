@@ -31,9 +31,9 @@ export function RegisterForm() {
     }
   }
 
-  return <div className="auth-page"><main className="auth-main" style={{ margin: '40px auto', maxWidth: 520 }}>
+  return <div className="auth-page auth-page-single"><main className="auth-main">
     <form className="auth-card" onSubmit={submit}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}><Brand /><LanguageSwitcher /></div>
+      <div className="auth-card-bar"><Brand /><LanguageSwitcher /></div>
       <h2>{t('registerTitle')}</h2>
       <label className="form-field"><span>{t('fullName')}</span><input value={fullName} onChange={(e) => setFullName(e.target.value)} /></label>
       <label className="form-field"><span>{t('phone')}</span><input value={phone} onChange={(e) => setPhone(e.target.value)} /></label>

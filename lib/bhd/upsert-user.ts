@@ -4,6 +4,17 @@ import { hashPassword, randomToken } from '@/lib/crypto';
 import { normalizePhone } from '@/lib/auth';
 import type { IdentityProfile } from './identity';
 
+function bootstrapAdminEmails() {
+  return (process.env.ACADEMY_ADMIN_EMAILS || '')
+    .split(',')
+    .map((value) => value.trim().toLowerCase())
+    .filter(Boolean);
+}
+
+function isBootstrapAdmin(email: string) {
+  return bootstrapAdminEmails().includes(email);
+}
+
 function placeholderPhone(sub: string) {
   return `bhd-${sub.replace(/[^a-zA-Z0-9]/g, '').slice(0, 40)}`;
 }
@@ -31,6 +42,7 @@ export async function upsertUserFromIdentity(profile: IdentityProfile) {
         emailVerifiedAt: bySub.emailVerifiedAt ?? now,
         lastLoginAt: now,
         status: bySub.status === AccountStatus.PENDING ? AccountStatus.ACTIVE : bySub.status,
+        ...(isBootstrapAdmin(email) ? { role: UserRole.SUPER_ADMIN } : {}),
       },
     });
   }
@@ -45,6 +57,7 @@ export async function upsertUserFromIdentity(profile: IdentityProfile) {
         emailVerifiedAt: byEmail.emailVerifiedAt ?? now,
         lastLoginAt: now,
         status: byEmail.status === AccountStatus.PENDING ? AccountStatus.ACTIVE : byEmail.status,
+        ...(isBootstrapAdmin(email) ? { role: UserRole.SUPER_ADMIN } : {}),
       },
     });
   }
@@ -57,11 +70,11 @@ export async function upsertUserFromIdentity(profile: IdentityProfile) {
       phone,
       bhdSub: profile.sub,
       passwordHash: await hashPassword(randomToken(24)),
-      role: UserRole.PARENT,
+      role: isBootstrapAdmin(email) ? UserRole.SUPER_ADMIN : UserRole.PARENT,
       status: AccountStatus.ACTIVE,
       emailVerifiedAt: now,
       lastLoginAt: now,
-      parentProfile: { create: {} },
+      ...(isBootstrapAdmin(email) ? {} : { parentProfile: { create: {} } }),
     },
   });
 }

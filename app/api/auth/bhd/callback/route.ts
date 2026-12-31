@@ -10,7 +10,7 @@ import {
 } from '@/lib/bhd/identity';
 import { upsertUserFromIdentity } from '@/lib/bhd/upsert-user';
 import { attachSessionCookie, createSessionRecord, destroySession } from '@/lib/auth';
-import { dashboardPath } from '@/lib/permissions';
+import { dashboardPath, isStaff } from '@/lib/permissions';
 import { writeAudit } from '@/lib/audit';
 
 export const runtime = 'nodejs';
@@ -65,7 +65,10 @@ export async function GET(request: Request) {
   });
   await writeAudit({ userId: user.id, action: 'LOGIN_SSO', entityType: 'User', entityId: user.id });
 
-  const dest = isSafeNextPath(saved.returnTo) && saved.returnTo !== '/' ? saved.returnTo : dashboardPath(user.role);
+  const requested = isSafeNextPath(saved.returnTo) && saved.returnTo !== '/' ? saved.returnTo : dashboardPath(user.role);
+  const dest = (requested === '/ADMIN' || requested.startsWith('/ADMIN/') || requested === '/admin' || requested.startsWith('/admin/')) && !isStaff(user.role)
+    ? '/no-admin'
+    : requested;
   const response = NextResponse.redirect(new URL(dest, origin));
   response.cookies.set(BHD_OAUTH_STATE_COOKIE, '', { ...oauthStateCookieOptions(), maxAge: 0 });
   attachSessionCookie(response, token);

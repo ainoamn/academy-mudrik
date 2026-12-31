@@ -1,20 +1,15 @@
 'use client';
 
-import { useEffect, useState } from 'react';
 import { DashboardShell } from './dashboard-shell';
 import { api } from '@/lib/api-client';
+import { useLiveQuery } from '@/lib/use-live-query';
 import { useLocale } from './locale-provider';
 
 export function ParentFees() {
   const { pick } = useLocale();
-  const [invoices, setInvoices] = useState<{ id: string; invoiceNumber: string; total: string; status: string; student?: { user: { fullName: string } } | null }[]>([]);
-  const [subscriptions, setSubscriptions] = useState<{ id: string; status: string; amount: string; student: { user: { fullName: string } }; courseEnrollment: { course: { title: string } } }[]>([]);
-  useEffect(() => {
-    api<{ invoices: typeof invoices; subscriptions: typeof subscriptions }>('/api/finance').then((result) => {
-      setInvoices(result.invoices);
-      setSubscriptions(result.subscriptions);
-    }).catch(() => undefined);
-  }, []);
+  const { data } = useLiveQuery<{ invoices: { id: string; invoiceNumber: string; total: string; status: string; student?: { user: { fullName: string } } | null }[]; subscriptions: { id: string; status: string; amount: string; student: { user: { fullName: string } }; courseEnrollment: { course: { title: string } } }[] }>('/api/finance');
+  const invoices = data?.invoices || [];
+  const subscriptions = data?.subscriptions || [];
   async function pay(invoiceId: string) {
     const result = await api<{ checkoutUrl: string }>('/api/payments/checkout', { method: 'POST', body: JSON.stringify({ invoiceId }) });
     window.location.href = result.checkoutUrl;

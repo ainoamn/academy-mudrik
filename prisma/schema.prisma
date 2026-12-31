@@ -131,6 +131,23 @@ enum CourseStatus {
   ARCHIVED
 }
 
+enum CourseKind {
+  COURSE
+  WORKSHOP
+}
+
+enum PackageStatus {
+  DRAFT
+  ACTIVE
+  INACTIVE
+  ARCHIVED
+}
+
+enum SiteContentStatus {
+  DRAFT
+  PUBLISHED
+}
+
 enum CourseOutcome {
   NOT_ASSESSED
   PASSED
@@ -737,6 +754,7 @@ model Course {
   title           String
   description     String?
   objectives      String?
+  kind            CourseKind      @default(COURSE)
   programId       String?
   levelId         String?
   feeType         CourseFeeType   @default(FREE)
@@ -1411,6 +1429,37 @@ model ReenrollmentRequest {
   reviewedBy   User?               @relation("ReenrollmentReviewer", fields: [reviewedById], references: [id], onDelete: SetNull)
 
   @@index([studentId, status])
+}
+
+model AcademyPackage {
+  id              String        @id @default(cuid())
+  code            String        @unique
+  name            String
+  description     String?
+  price           Decimal       @db.Decimal(10, 3)
+  currency        String        @default("OMR")
+  billingCycle    BillingCycle  @default(MONTHLY)
+  sessionsPerWeek Int?
+  status          PackageStatus @default(ACTIVE)
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+}
+
+model SiteContent {
+  id        String            @id @default(cuid())
+  slug      String            @unique
+  titleAr   String
+  titleEn   String
+  bodyAr    String
+  bodyEn    String
+  status    SiteContentStatus @default(PUBLISHED)
+  updatedAt DateTime          @updatedAt
+}
+
+model LivePulse {
+  id        Int      @id @default(1)
+  revision  Int      @default(0)
+  updatedAt DateTime @updatedAt
 }
 
 model ActivityLog {

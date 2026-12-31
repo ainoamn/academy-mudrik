@@ -1,7 +1,9 @@
 'use client';
 
 import Link from 'next/link';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { prefetchApi } from '@/lib/api-client';
+import { HREF_PREFETCH, PUBLIC_PREFETCH } from '@/lib/prefetch-map';
 import { Menu, X, ArrowLeft } from 'lucide-react';
 import { Brand } from './brand';
 import { LanguageSwitcher } from './language-switcher';
@@ -11,6 +13,8 @@ export function SiteHeader() {
   const [open, setOpen] = useState(false);
   const { locale, t } = useLocale();
   const close = () => setOpen(false);
+  useEffect(() => { PUBLIC_PREFETCH.forEach((path) => prefetchApi(path)); }, []);
+  const warm = (href: string) => { (HREF_PREFETCH[href] || []).forEach((path) => prefetchApi(path)); };
   return (
     <>
       <div className="topline" />
@@ -18,21 +22,21 @@ export function SiteHeader() {
         <div className="container header-inner">
           <Brand />
           <nav className={`main-nav ${open ? 'open' : ''}`} aria-label={t('mainNav')}>
-            <a href="/#about" onClick={close}>{t('navAbout')}</a>
-            <a href="/levels" onClick={close}>{t('navLevels')}</a>
-            <a href="/courses" onClick={close}>{t('navCourses')}</a>
-            <a href="/teachers" onClick={close}>{t('navTeachers')}</a>
-            <a href="/news" onClick={close}>{t('navNews')}</a>
-            <a href="/how-to-register" onClick={close}>{t('navHow')}</a>
-            <a href="/faq" onClick={close}>{t('navFaq')}</a>
-            <a href="/assistant" onClick={close}>{t('navAssistant')}</a>
-            <a href="/#contact" onClick={close}>{t('navContact')}</a>
+            <Link href="/#about" onClick={close}>{t('navAbout')}</Link>
+            <Link href="/levels" onClick={close} onMouseEnter={() => warm('/levels')}>{t('navLevels')}</Link>
+            <Link href="/courses" onClick={close} onMouseEnter={() => warm('/courses')}>{t('navCourses')}</Link>
+            <Link href="/teachers" onClick={close} onMouseEnter={() => warm('/teachers')}>{t('navTeachers')}</Link>
+            <Link href="/news" onClick={close} onMouseEnter={() => warm('/news')}>{t('navNews')}</Link>
+            <Link href="/how-to-register" onClick={close}>{t('navHow')}</Link>
+            <Link href="/faq" onClick={close}>{t('navFaq')}</Link>
+            <Link href="/assistant" onClick={close}>{t('navAssistant')}</Link>
+            <Link href="/#contact" onClick={close}>{t('navContact')}</Link>
           </nav>
           <div className="header-actions">
             <LanguageSwitcher />
             <div data-bhd-launcher data-locale={locale} />
             <Link className="btn btn-secondary" href="/login">{t('login')}</Link>
-            <Link className="btn btn-primary" href="/admissions">{t('startRegister')} <ArrowLeft size={15} /></Link>
+            <Link className="btn btn-primary header-cta" href="/admissions">{t('startRegister')} <ArrowLeft size={15} /></Link>
             <button className="icon-button menu-toggle" aria-label={open ? t('closeMenu') : t('openMenu')} onClick={() => setOpen(!open)}>
               {open ? <X size={18} /> : <Menu size={18} />}
             </button>

@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { DashboardShell } from './dashboard-shell';
 import { api } from '@/lib/api-client';
+import { useLiveQuery } from '@/lib/use-live-query';
 import { useLocale } from './locale-provider';
 import { WEEKDAYS_AR, WEEKDAYS_EN } from '@/lib/muscat';
 import { academicStatusLabel, attendanceLabel, homeworkLabel } from '@/lib/i18n/labels';
@@ -42,18 +43,14 @@ export function ParentPortal({ section, childId }: { section: string; childId?: 
 function ChildrenBoard() {
   const { locale, pick } = useLocale();
   const en = locale === 'en';
-  const [children, setChildren] = useState<ChildRow[]>([]);
+  const { data, error, load } = useLiveQuery<{ children: ChildRow[] }>('/api/parent/children');
+  const children = data?.children || [];
   const [name, setName] = useState('');
   const [code, setCode] = useState('');
   const [pin, setPin] = useState('');
   const [message, setMessage] = useState('');
-  async function load() {
-    const result = await api<{ children: ChildRow[] }>('/api/parent/children');
-    setChildren(result.children);
-  }
-  useEffect(() => { load().catch((err) => setMessage(err.message)); }, []);
   return <>
-    {message && <div className="form-message">{message}</div>}
+    {(message || error) && <div className="form-message">{message || error}</div>}
     <div className="dashboard-grid">
       <section className="panel">
         <div className="panel-head"><div><h2>{pick('إضافة ابن جديد', 'Add a new child')}</h2></div></div>
@@ -81,9 +78,7 @@ function ChildrenBoard() {
 function ChildFile({ id }: { id: string }) {
   const { locale, pick } = useLocale();
   const en = locale === 'en';
-  const [data, setData] = useState<any>(null);
-  const [error, setError] = useState('');
-  useEffect(() => { api(`/api/parent/children/${id}`).then(setData).catch((err) => setError(err.message)); }, [id]);
+  const { data, error, load } = useLiveQuery<any>(`/api/parent/children/${id}`);
   if (error) return <div className="form-message">{error}</div>;
   if (!data) return <div className="empty-state">{pick('جارٍ تحميل ملف الابن...', 'Loading the child file...')}</div>;
   const room = data.groups?.[0]?.group?.videoRooms?.[0]?.roomCode;
@@ -98,9 +93,9 @@ function ChildFile({ id }: { id: string }) {
       <section className="panel"><div className="panel-head"><div><h2>{pick('آخر الحضور', 'Recent attendance')}</h2></div></div>{(data.attendance || []).slice(0, 6).map((row: any) => <div className="list-row" key={row.id}><div className="list-copy"><strong>{row.session?.title}</strong><small>{attendanceLabel(row.status, en)}</small></div></div>)}</section>
       <section className="panel"><div className="panel-head"><div><h2>{pick('التقييمات المنشورة', 'Published assessments')}</h2></div></div>{(data.assessments || []).slice(0, 6).map((row: any) => <div className="list-row" key={row.id}><div className="list-copy"><strong>{row.gradeLabel || `${row.score || '—'} / ${row.maxScore}`}</strong><small>{row.strengths || row.improvement || pick('تقييم منشور', 'Published assessment')}</small></div></div>)}</section>
     </div>
-    <section className="panel"><div className="panel-head"><div><h2>{pick('الورد الأخير', 'Recent wird')}</h2></div></div>{(data.wird || []).map((row: any) => <div className="list-row" key={row.id}><div className="list-copy"><strong>{String(row.wirdDate).slice(0, 10)}</strong><small>{row.newPortion || row.revisionPortion || row.recitationPortion}</small></div>{!row.parentConfirmedAt && <button className="action-btn" onClick={async () => { await api('/api/wird', { method: 'PATCH', body: JSON.stringify({ studentId: id, wirdId: row.id }) }); const next = await api(`/api/parent/children/${id}`); setData(next); }}>{pick('تأكيد الورد', 'Confirm wird')}</button>}</div>)}</section>
+    <section className="panel"><div className="panel-head"><div><h2>{pick('الورد الأخير', 'Recent wird')}</h2></div></div>{(data.wird || []).map((row: any) => <div className="list-row" key={row.id}><div className="list-copy"><strong>{String(row.wirdDate).slice(0, 10)}</strong><small>{row.newPortion || row.revisionPortion || row.recitationPortion}</small></div>{!row.parentConfirmedAt && <button className="action-btn" onClick={async () => { await api('/api/wird', { method: 'PATCH', body: JSON.stringify({ studentId: id, wirdId: row.id }) }); await load(); }}>{pick('تأكيد الورد', 'Confirm wird')}</button>}</div>)}</section>
     <div className="dashboard-grid">
-      <section className="panel"><div className="panel-head"><div><h2>{pick('الواجبات', 'Homework')}</h2></div></div>{(data.homework || []).map((row: any) => <div className="list-row" key={row.id}><div className="list-copy"><strong>{row.title}</strong><small>{homeworkLabel(row.status, en)}</small></div>{row.status === 'ASSIGNED' && <button className="action-btn" onClick={async () => { await api('/api/homework', { method: 'PATCH', body: JSON.stringify({ id: row.id }) }); const next = await api(`/api/parent/children/${id}`); setData(next); }}>{pick('تسليم', 'Submit')}</button>}</div>)}</section>
+      <section className="panel"><div className="panel-head"><div><h2>{pick('الواجبات', 'Homework')}</h2></div></div>{(data.homework || []).map((row: any) => <div className="list-row" key={row.id}><div className="list-copy"><strong>{row.title}</strong><small>{homeworkLabel(row.status, en)}</small></div>{row.status === 'ASSIGNED' && <button className="action-btn" onClick={async () => { await api('/api/homework', { method: 'PATCH', body: JSON.stringify({ id: row.id }) }); await load(); }}>{pick('تسليم', 'Submit')}</button>}</div>)}</section>
       <section className="panel"><div className="panel-head"><div><h2>{pick('الشهادات', 'Certificates')}</h2></div></div>{(data.certificates || []).map((row: any) => <div className="list-row" key={row.id}><div className="list-copy"><strong>{row.title}</strong><small>{row.verificationCode}</small></div><a className="action-btn" href={`/verify/${row.verificationCode}`}>{pick('تحقق', 'Verify')}</a></div>)}</section>
     </div>
   </>;
@@ -108,14 +103,15 @@ function ChildFile({ id }: { id: string }) {
 
 function WirdBoard() {
   const { pick } = useLocale();
-  const [children, setChildren] = useState<ChildRow[]>([]);
+  const { data, error } = useLiveQuery<{ children: ChildRow[] }>('/api/parent/children');
+  const children = data?.children || [];
   const [studentId, setStudentId] = useState('');
   const [newPortion, setNewPortion] = useState('');
   const [revisionPortion, setRevision] = useState('');
   const [message, setMessage] = useState('');
-  useEffect(() => { api<{ children: ChildRow[] }>('/api/parent/children').then((result) => { setChildren(result.children); setStudentId(result.children[0]?.student.id || ''); }).catch((err) => setMessage(err.message)); }, []);
+  useEffect(() => { if (!studentId && children[0]?.student.id) setStudentId(children[0].student.id); }, [children, studentId]);
   return <section className="panel">
-    {message && <div className="form-message">{message}</div>}
+    {(message || error) && <div className="form-message">{message || error}</div>}
     <label className="form-field"><span>{pick('الابن', 'Child')}</span><select value={studentId} onChange={(e) => setStudentId(e.target.value)}>{children.map((row) => <option key={row.student.id} value={row.student.id}>{row.student.user.fullName}</option>)}</select></label>
     <label className="form-field"><span>{pick('الحفظ الجديد', 'New memorisation')}</span><input value={newPortion} onChange={(e) => setNewPortion(e.target.value)} /></label>
     <label className="form-field"><span>{pick('المراجعة', 'Review')}</span><input value={revisionPortion} onChange={(e) => setRevision(e.target.value)} /></label>
@@ -126,8 +122,7 @@ function WirdBoard() {
 function ScheduleBoard() {
   const { locale, pick } = useLocale();
   const days = locale === 'en' ? WEEKDAYS_EN : WEEKDAYS_AR;
-  const [data, setData] = useState<any>(null);
-  useEffect(() => { api('/api/dashboard').then(setData).catch(() => undefined); }, []);
+  const { data } = useLiveQuery<any>('/api/dashboard');
   return <section className="panel schedule-list">
     {(data?.children || []).flatMap((child: any) => (child.schedules || []).map((item: any, index: number) => <div className="schedule-item" key={`${child.id}-${index}`}>
       <div className="schedule-time">{item.startTime}<small> {Number(item.startTime.split(':')[0]) < 12 ? pick('ص', 'AM') : pick('م', 'PM')}</small></div>
@@ -141,15 +136,13 @@ function ScheduleBoard() {
 
 function ReportsBoard() {
   const { pick } = useLocale();
-  const [children, setChildren] = useState<ChildRow[]>([]);
+  const { data } = useLiveQuery<{ children: ChildRow[] }>('/api/parent/children');
+  const children = data?.children || [];
   const [files, setFiles] = useState<any[]>([]);
   useEffect(() => {
-    api<{ children: ChildRow[] }>('/api/parent/children').then(async (result) => {
-      setChildren(result.children);
-      const loaded = await Promise.all(result.children.map((row) => api(`/api/parent/children/${row.student.id}`)));
-      setFiles(loaded);
-    }).catch(() => undefined);
-  }, []);
+    if (!data?.children.length) { setFiles([]); return; }
+    Promise.all(data.children.map((row) => api(`/api/parent/children/${row.student.id}`))).then(setFiles).catch(() => undefined);
+  }, [data]);
   return <>{files.map((file) => <section className="panel" key={file.student.id}><div className="panel-head"><div><h2>{file.student.name}</h2><p>{pick('حضور', 'Attendance')} {file.metrics.attendanceRate}%</p></div><Link href={`/parent/children/${file.student.id}`} className="text-link">{pick('فتح الملف', 'Open file')}</Link></div>
     {(file.records || []).slice(0, 4).map((row: any) => <div className="list-row" key={row.id}><div className="list-copy"><strong>{pick('سورة', 'Surah')} {row.surahNumber} · {row.startVerse}-{row.endVerse}</strong><small>{row.teacherNotes || pick('تسميع مسجّل', 'Recorded recitation')}</small></div></div>)}
     {(file.assessments || []).slice(0, 3).map((row: any) => <div className="list-row" key={row.id}><div className="list-copy"><strong>{row.gradeLabel || `${pick('الدرجة', 'Score')} ${row.score}`}</strong><small>{row.improvement || pick('تقييم منشور', 'Published assessment')}</small></div></div>)}
@@ -159,25 +152,20 @@ function ReportsBoard() {
 
 function DisciplineBoard() {
   const { pick } = useLocale();
-  const [children, setChildren] = useState<ChildRow[]>([]);
+  const kids = useLiveQuery<{ children: ChildRow[] }>('/api/parent/children');
+  const discipline = useLiveQuery<{ warnings: any[] }>('/api/discipline');
+  const excuseData = useLiveQuery<{ excuses: any[] }>('/api/excuses');
+  const children = kids.data?.children || [];
+  const warnings = discipline.data?.warnings || [];
+  const excuses = excuseData.data?.excuses || [];
   const [studentId, setStudentId] = useState('');
   const [reason, setReason] = useState('');
   const [date, setDate] = useState('');
-  const [warnings, setWarnings] = useState<any[]>([]);
-  const [excuses, setExcuses] = useState<any[]>([]);
   const [message, setMessage] = useState('');
+  useEffect(() => { if (!studentId && children[0]?.student.id) setStudentId(children[0].student.id); }, [children, studentId]);
   async function load() {
-    const [kids, discipline, excuseData] = await Promise.all([
-      api<{ children: ChildRow[] }>('/api/parent/children'),
-      api<{ warnings: any[] }>('/api/discipline'),
-      api<{ excuses: any[] }>('/api/excuses'),
-    ]);
-    setChildren(kids.children);
-    setStudentId((current) => current || kids.children[0]?.student.id || '');
-    setWarnings(discipline.warnings);
-    setExcuses(excuseData.excuses);
+    await Promise.all([kids.load(), discipline.load(), excuseData.load()]);
   }
-  useEffect(() => { load().catch((err) => setMessage(err.message)); }, []);
   return <>
     {message && <div className="form-message">{message}</div>}
     <section className="panel">
@@ -198,9 +186,8 @@ function SupportBoard() {
   const [subject, setSubject] = useState('');
   const [body, setBody] = useState('');
   const [category, setCategory] = useState('GENERAL');
-  const [tickets, setTickets] = useState<any[]>([]);
-  async function load() { const result = await api<{ tickets: any[] }>('/api/support'); setTickets(result.tickets); }
-  useEffect(() => { load().catch(() => undefined); }, []);
+  const { data, load } = useLiveQuery<{ tickets: any[] }>('/api/support');
+  const tickets = data?.tickets || [];
   return <>
     <section className="panel">
       <label className="form-field"><span>{pick('نوع الطلب', 'Request type')}</span><select value={category} onChange={(e) => setCategory(e.target.value)}><option value="GENERAL">{pick('استفسار عام', 'General enquiry')}</option><option value="ATTENDANCE_OBJECTION">{pick('اعتراض على حضور', 'Attendance objection')}</option><option value="GRADE_OBJECTION">{pick('اعتراض على درجة', 'Grade objection')}</option><option value="TECHNICAL">{pick('مشكلة تقنية', 'Technical issue')}</option><option value="COMPLAINT">{pick('شكوى', 'Complaint')}</option></select></label>
@@ -214,8 +201,8 @@ function SupportBoard() {
 
 function SettingsBoard() {
   const { pick } = useLocale();
-  const [children, setChildren] = useState<ChildRow[]>([]);
-  useEffect(() => { api<{ children: ChildRow[] }>('/api/parent/children').then((result) => setChildren(result.children)).catch(() => undefined); }, []);
+  const { data } = useLiveQuery<{ children: ChildRow[] }>('/api/parent/children');
+  const children = data?.children || [];
   return <section className="panel"><div className="panel-head"><div><h2>{pick('رموز ربط الأبناء', 'Child link PINs')}</h2><p>{pick('شارك الرقم والرمز مع ولي أمر آخر عند الحاجة، ولا تنشرهما علناً.', 'Share the number and PIN with another parent only when needed, and do not publish them.')}</p></div></div>
     {children.map((row) => <div className="list-row" key={row.id}><div className="list-copy"><strong>{row.student.user.fullName}</strong><small>{row.student.studentCode} · {row.student.linkPin}</small></div></div>)}
   </section>;

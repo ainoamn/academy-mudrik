@@ -4,30 +4,23 @@ import { useEffect, useState } from 'react';
 import { DashboardShell } from './dashboard-shell';
 import { Check, ClipboardCheck, Info } from 'lucide-react';
 import { api } from '@/lib/api-client';
+import { useLiveQuery } from '@/lib/use-live-query';
 import { useLocale } from './locale-provider';
 
 type Level = { id: string; name: string; description: string | null };
 
 export function StudentLevelSelection() {
   const { pick } = useLocale();
-  const [levels, setLevels] = useState<Level[]>([]);
+  const catalog = useLiveQuery<{ levels: Level[] }>('/api/levels');
+  const me = useLiveQuery<{ student: { name: string }; placements: { id: string; recommendationReason?: string | null; recommendedLevel?: { name: string } | null; status: string }[] }>('/api/students/me');
+  const levels = catalog.data?.levels || [];
   const [selected, setSelected] = useState('');
   const [message, setMessage] = useState('');
-  const [name, setName] = useState(pick('الطالب', 'Student'));
-  const [pending, setPending] = useState<{ id: string; recommendationReason?: string | null; recommendedLevel?: { name: string } | null; status: string } | null>(null);
-
-  useEffect(() => {
-    Promise.all([
-      api<{ levels: Level[] }>('/api/levels'),
-      api<{ student: { name: string }; placements: typeof pending[] }>('/api/students/me'),
-    ]).then(([catalog, me]) => {
-      setLevels(catalog.levels);
-      setSelected(catalog.levels[0]?.id || '');
-      setName(me.student.name);
-      const awaiting = (me.placements as { status: string }[]).find((p) => p.status === 'AWAITING_CONFIRMATION');
-      setPending((awaiting as typeof pending) || null);
-    }).catch((err) => setMessage(err.message));
-  }, []);
+  const name = me.data?.student.name || pick('الطالب', 'Student');
+  const awaiting = (me.data?.placements || []).find((p) => p.status === 'AWAITING_CONFIRMATION') || null;
+  const [pending, setPending] = useState<typeof awaiting>(null);
+  useEffect(() => { if (!selected && levels[0]?.id) setSelected(levels[0].id); }, [levels, selected]);
+  useEffect(() => { setPending(awaiting); }, [awaiting]);
 
   async function submit() {
     try {

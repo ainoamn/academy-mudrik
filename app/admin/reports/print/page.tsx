@@ -8,7 +8,7 @@ import { getRequestLocale } from '@/lib/i18n/server';
 export default async function PrintReportsPage() {
   const user = await requireUser().catch(() => null);
   if (!user) redirect('/login');
-  if (!isStaff(user.role) && !canManageAcademics(user.role)) redirect('/admin');
+  if (!isStaff(user.role) && !canManageAcademics(user.role)) redirect('/ADMIN');
   const locale = await getRequestLocale();
   const en = locale === 'en';
   const students = await prisma.studentProfile.findMany({
@@ -22,7 +22,7 @@ export default async function PrintReportsPage() {
   });
   return (
     <main className="print-report">
-      <h1>{en ? 'Academy Mudrik — student list' : 'أكاديمية مدرك — كشف الطلاب'}</h1>
+      <h1>{en ? 'Madrak Academy — student list' : 'أكاديمية مدرك — كشف الطلاب'}</h1>
       <p>{en ? 'Operational report for printing or saving as PDF. Date: ' : 'تقرير تشغيلي للطباعة أو الحفظ PDF. التاريخ: '}{new Date().toISOString().slice(0, 10)}</p>
       <table>
         <thead><tr><th>{en ? 'Number' : 'الرقم'}</th><th>{en ? 'Name' : 'الاسم'}</th><th>{en ? 'Level' : 'المستوى'}</th><th>{en ? 'Status' : 'الحالة'}</th><th>{en ? 'Circles' : 'الحلقات'}</th></tr></thead>

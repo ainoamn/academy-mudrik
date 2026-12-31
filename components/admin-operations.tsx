@@ -1,20 +1,15 @@
 'use client';
 
-import { useEffect, useState } from 'react';
 import { DashboardShell } from './dashboard-shell';
 import { Check, X } from 'lucide-react';
 import { api } from '@/lib/api-client';
+import { useLiveQuery } from '@/lib/use-live-query';
 import { useLocale } from './locale-provider';
 
 export function TeacherApplicationsQueue() {
   const { pick } = useLocale();
-  const [rows, setRows] = useState<{ id: string; applicationNumber: string; fullName: string; specializations: string[]; teachingPreference: string; status: string }[]>([]);
-  const [error, setError] = useState('');
-  async function load() {
-    const result = await api<{ applications: typeof rows }>('/api/teachers/applications');
-    setRows(result.applications);
-  }
-  useEffect(() => { load().catch((err) => setError(err.message)); }, []);
+  const { data, error, load } = useLiveQuery<{ applications: { id: string; applicationNumber: string; fullName: string; specializations: string[]; teachingPreference: string; status: string }[] }>('/api/teachers/applications');
+  const rows = data?.applications || [];
   async function update(id: string, status: string) {
     await api(`/api/teachers/applications/${id}`, { method: 'PATCH', body: JSON.stringify({ status, reviewNotes: status === 'REJECTED' ? pick('لم يستوف الشروط', 'Did not meet the conditions') : pick('تم الاعتماد بعد المراجعة', 'Approved after review') }) });
     await load();
@@ -32,14 +27,9 @@ export function TeacherApplicationsQueue() {
 
 export function FinanceOperations() {
   const { pick } = useLocale();
-  const [payments, setPayments] = useState<{ id: string; reference: string; amount: string; status: string; student?: { user: { fullName: string } } | null }[]>([]);
-  const [invoices, setInvoices] = useState<{ id: string; invoiceNumber: string; total: string; status: string }[]>([]);
-  async function load() {
-    const result = await api<{ payments: typeof payments; invoices: typeof invoices }>('/api/finance');
-    setPayments(result.payments);
-    setInvoices(result.invoices);
-  }
-  useEffect(() => { load().catch(() => undefined); }, []);
+  const { data, load } = useLiveQuery<{ payments: { id: string; reference: string; amount: string; status: string; student?: { user: { fullName: string } } | null }[]; invoices: { id: string; invoiceNumber: string; total: string; status: string }[] }>('/api/finance');
+  const payments = data?.payments || [];
+  const invoices = data?.invoices || [];
   async function confirm(reference: string) {
     await api('/api/payments/confirm-manual', { method: 'POST', body: JSON.stringify({ reference }) });
     await load();
@@ -58,14 +48,9 @@ export function FinanceOperations() {
 
 export function EngagementOperations() {
   const { pick } = useLocale();
-  const [rewards, setRewards] = useState<{ id: string; title: string; student: { user: { fullName: string } } }[]>([]);
-  const [behavior, setBehavior] = useState<{ id: string; title: string; student: { user: { fullName: string } } }[]>([]);
-  useEffect(() => {
-    api<{ rewards: typeof rewards; behavior: typeof behavior }>('/api/rewards').then((result) => {
-      setRewards(result.rewards);
-      setBehavior(result.behavior);
-    }).catch(() => undefined);
-  }, []);
+  const { data } = useLiveQuery<{ rewards: { id: string; title: string; student: { user: { fullName: string } } }[]; behavior: { id: string; title: string; student: { user: { fullName: string } } }[] }>('/api/rewards');
+  const rewards = data?.rewards || [];
+  const behavior = data?.behavior || [];
   return <DashboardShell role="admin" activePath="/admin/engagement" title={pick('التحفيز والانضباط', 'Motivation and discipline')} subtitle={pick('سجل المكافآت والتنبيهات المعتمدة.', 'Record of approved rewards and alerts.')} userName={pick('مدير الأكاديمية', 'Academy admin')}>
     <section className="panel"><div className="panel-head"><div><h2>{pick('المكافآت', 'Rewards')}</h2></div></div>{rewards.map((r) => <div className="list-row" key={r.id}><div className="list-copy"><strong>{r.student.user.fullName} · {r.title}</strong></div></div>)}</section>
     <section className="panel" style={{ marginTop: 16 }}><div className="panel-head"><div><h2>{pick('التنبيهات', 'Alerts')}</h2></div></div>{behavior.map((r) => <div className="list-row" key={r.id}><div className="list-copy"><strong>{r.student.user.fullName} · {r.title}</strong></div></div>)}</section>

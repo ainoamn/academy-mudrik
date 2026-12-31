@@ -91,10 +91,10 @@ export function AdmissionForm({ initialLevel = '', initialCourse = '' }: { initi
     }
   };
 
-  return <div style={{minHeight:'100vh',padding:'22px 16px 50px'}}>
-    <div className="container" style={{maxWidth:850}}>
-      <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',marginBottom:22,gap:10}}><Brand/><div style={{display:'flex',gap:8,alignItems:'center'}}><LanguageSwitcher /><Link href="/" className="text-link"><ArrowRight size={13} style={{display:'inline',verticalAlign:'middle'}}/> {pick('العودة إلى الموقع', 'Back to the site')}</Link></div></div>
-      <div className="panel" style={{padding:28}}>
+  return <div className="form-page">
+    <div className="container form-page-inner">
+      <div className="form-page-bar"><Brand/><div className="form-page-actions"><LanguageSwitcher /><Link href="/" className="text-link"><ArrowRight size={13} style={{display:'inline',verticalAlign:'middle'}}/> {pick('العودة إلى الموقع', 'Back to the site')}</Link></div></div>
+      <div className="panel form-page-panel">
         {!sent ? <>
           <div style={{marginBottom:23}}><span className="section-kicker">{pick('الالتحاق بالأكاديمية', 'Join the academy')}</span><h1 style={{fontSize:25,color:'var(--green-950)',margin:'8px 0'}}>{pick('طلب تسجيل جديد', 'New registration request')}</h1><p style={{fontSize:11,color:'#88958d',margin:0}}>{pick('أدخل البيانات الأساسية، وسيتواصل فريق القبول معك لاستكمال إجراءات تحديد المستوى.', 'Enter the basic details. The admissions team will contact you to complete level placement.')}</p></div>
           <form onSubmit={submit}>

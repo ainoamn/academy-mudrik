@@ -7,12 +7,12 @@ export default function manifest(): MetadataRoute.Manifest {
     description: 'منصة عُمانية لتعليم القرآن الكريم ومتابعة الحلقات والورد اليومي.',
     start_url: '/',
     display: 'standalone',
-    background_color: '#f7f7f2',
-    theme_color: '#174d43',
+    background_color: '#fbfaf7',
+    theme_color: '#092d24',
     lang: 'ar',
     dir: 'rtl',
     icons: [
-      { src: '/brand/app-icon.png?v=mudrik', sizes: '1024x1024', type: 'image/png', purpose: 'any' },
+      { src: '/brand/app-icon.png?v=madrak', sizes: '512x512', type: 'image/png', purpose: 'any' },
     ],
   };
 }

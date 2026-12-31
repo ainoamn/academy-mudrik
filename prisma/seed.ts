@@ -292,17 +292,48 @@ async function main() {
     update: { status: 'PENDING' },
     create: { studentId: sara.id, courseId: paidCourse.id, status: 'PENDING', feeTypeAtEnrollment: 'PAID', priceAtEnrollment: 18 },
   });
-  await prisma.invoice.create({
-    data: {
+  const courseEnrollment = await prisma.courseEnrollment.findUniqueOrThrow({ where: { studentId_courseId: { studentId: sara.id, courseId: paidCourse.id } } });
+  const subscription = await prisma.subscription.upsert({
+    where: { courseEnrollmentId: courseEnrollment.id },
+    update: { status: 'PAST_DUE', amount: 18 },
+    create: { studentId: sara.id, courseEnrollmentId: courseEnrollment.id, status: 'PAST_DUE', amount: 18, billingCycle: 'MONTHLY', startsAt: new Date() },
+  });
+  await prisma.invoice.upsert({
+    where: { invoiceNumber: 'INV-2026-1001' },
+    update: { status: 'PARTIALLY_PAID', dueAt: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000), subscriptionId: subscription.id },
+    create: {
       invoiceNumber: 'INV-2026-1001',
       payerId: parent.id,
       studentId: sara.id,
-      status: 'ISSUED',
+      subscriptionId: subscription.id,
+      status: 'PARTIALLY_PAID',
       subtotal: 18,
       total: 18,
+      dueAt: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000),
       items: { create: [{ courseId: paidCourse.id, description: paidCourse.title, unitAmount: 18, lineTotal: 18 }] },
     },
-  }).catch(() => undefined);
+  });
+  await prisma.payment.upsert({
+    where: { reference: 'PAY-2026-1001' },
+    update: { status: 'SUCCEEDED', amount: 10 },
+    create: { reference: 'PAY-2026-1001', payerId: parent.id, studentId: sara.id, subscriptionId: subscription.id, provider: 'MANUAL', status: 'SUCCEEDED', amount: 10, paidAt: new Date() },
+  });
+  const existingAssessment = await prisma.assessment.findFirst({ where: { studentId: sara.id, teacherId: teacher.id } });
+  if (!existingAssessment) {
+    await prisma.assessment.create({
+      data: { studentId: sara.id, teacherId: teacher.id, sessionId: session.id, assessmentType: 'RECITATION', score: 92, gradeLabel: 'ممتاز', strengths: 'ضبط المدود', improvement: 'الوقف والابتداء', isPublished: true },
+    });
+  }
+  await prisma.attendance.upsert({
+    where: { sessionId_studentId: { sessionId: session.id, studentId: muhammad.id } },
+    update: { status: 'ABSENT' },
+    create: { sessionId: session.id, studentId: muhammad.id, status: 'ABSENT', markedById: teacher.id },
+  });
+  const contract = await prisma.teacherContract.findFirst({ where: { teacherUserId: teacher.id } });
+  if (contract && !(await prisma.teacherPayout.findFirst({ where: { teacherUserId: teacher.id } }))) {
+    await prisma.teacherPayout.create({ data: { teacherUserId: teacher.id, contractId: contract.id, periodStart: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000), periodEnd: new Date(), sessionsCount: 8, hoursTaught: 6, grossAmount: 64, netAmount: 64, status: 'PAID', paidAt: new Date() } });
+    await prisma.teacherPayout.create({ data: { teacherUserId: teacher.id, contractId: contract.id, periodStart: new Date(), periodEnd: new Date(Date.now() + 15 * 24 * 60 * 60 * 1000), sessionsCount: 4, hoursTaught: 3, grossAmount: 32, netAmount: 32, status: 'PENDING' } });
+  }
 
   await prisma.enrollmentRequest.create({
     data: {

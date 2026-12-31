@@ -1,0 +1,10 @@
+CREATE TABLE IF NOT EXISTS "LivePulse" (
+    "id" INTEGER NOT NULL DEFAULT 1,
+    "revision" INTEGER NOT NULL DEFAULT 0,
+    "updatedAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT "LivePulse_pkey" PRIMARY KEY ("id")
+);
+
+INSERT INTO "LivePulse" ("id", "revision", "updatedAt")
+VALUES (1, 0, CURRENT_TIMESTAMP)
+ON CONFLICT ("id") DO NOTHING;

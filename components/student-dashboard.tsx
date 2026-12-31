@@ -1,11 +1,10 @@
 'use client';
 
-import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { BookOpen, CalendarCheck, Award, Target } from 'lucide-react';
 import { DashboardShell } from './dashboard-shell';
 import { RewardPreview } from './academy-programs';
-import { api } from '@/lib/api-client';
+import { useLiveQuery } from '@/lib/use-live-query';
 import { useLocale } from './locale-provider';
 
 type StudentMe = {
@@ -18,9 +17,7 @@ type StudentMe = {
 export function StudentDashboard() {
   const { locale, pick } = useLocale();
   const en = locale === 'en';
-  const [data, setData] = useState<StudentMe | null>(null);
-  const [error, setError] = useState('');
-  useEffect(() => { api<StudentMe>('/api/students/me').then(setData).catch((err) => setError(err.message)); }, []);
+  const { data, error } = useLiveQuery<StudentMe>('/api/students/me');
   const name = data?.student.name || '...';
   const nextGroup = data?.groups[0]?.group;
   return <DashboardShell role="student" activePath="/student" title={en ? `Welcome, ${name}` : `مرحباً بك يا ${name}`} subtitle={en ? 'Your learning space for circles, memorisation, review, and achievements.' : 'هذه مساحتك التعليمية لمتابعة الحلقات والحفظ والمراجعة والإنجازات.'} userName={name}>

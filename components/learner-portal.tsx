@@ -1,8 +1,9 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { DashboardShell } from './dashboard-shell';
 import { api } from '@/lib/api-client';
+import { useLiveQuery } from '@/lib/use-live-query';
 import { useLocale } from './locale-provider';
 
 export function LearnerPortal({ section }: { section: string }) {
@@ -23,15 +24,13 @@ export function LearnerPortal({ section }: { section: string }) {
 
 function WirdForm() {
   const { pick } = useLocale();
-  const [data, setData] = useState<any>(null);
+  const { data, error, load } = useLiveQuery<any>('/api/wird');
   const [newPortion, setNew] = useState('');
   const [revisionPortion, setRevision] = useState('');
   const [message, setMessage] = useState('');
   const [excused, setExcused] = useState(false);
-  async function load() { setData(await api('/api/wird')); }
-  useEffect(() => { load().catch((err) => setMessage(err.message)); }, []);
   return <section className="panel">
-    {message && <div className="form-message">{message}</div>}
+    {(message || error) && <div className="form-message">{message || error}</div>}
     <p>{pick('رفيق التسميع الحالي: ', 'Current recitation partner: ')}{data?.pair?.companion?.user?.fullName || pick('لم يُختر بعد', 'Not chosen yet')}</p>
     <label className="form-field"><span>{pick('الحفظ الجديد', 'New memorisation')}</span><input value={newPortion} onChange={(e) => setNew(e.target.value)} /></label>
     <label className="form-field"><span>{pick('المراجعة', 'Review')}</span><input value={revisionPortion} onChange={(e) => setRevision(e.target.value)} /></label>
@@ -43,16 +42,15 @@ function WirdForm() {
 
 function CompanionForm() {
   const { pick } = useLocale();
-  const [data, setData] = useState<any>(null);
+  const { data, error, load } = useLiveQuery<any>('/api/companions');
   const [companionId, setCompanionId] = useState('');
   const [message, setMessage] = useState('');
-  async function load() { const result = await api<any>('/api/companions'); setData(result); setCompanionId(result.pair?.companionId || result.classmates?.[0]?.id || ''); }
-  useEffect(() => { load().catch((err) => setMessage(err.message)); }, []);
+  const selectedCompanion = companionId || data?.pair?.companionId || data?.classmates?.[0]?.id || '';
   return <section className="panel">
-    {message && <div className="form-message">{message}</div>}
+    {(message || error) && <div className="form-message">{message || error}</div>}
     <p>{pick('الحلقة: ', 'Circle: ')}{data?.groupName || pick('غير مسكن بعد', 'Not placed yet')}</p>
-    <label className="form-field"><span>{pick('اختر الرفيق', 'Choose a partner')}</span><select value={companionId} onChange={(e) => setCompanionId(e.target.value)}>{(data?.classmates || []).map((row: any) => <option key={row.id} value={row.id}>{row.name}</option>)}</select></label>
-    <button className="btn btn-primary" onClick={async () => { await api('/api/companions', { method: 'POST', body: JSON.stringify({ companionId }) }); setMessage(pick('تم حفظ رفيق التسميع.', 'Recitation partner saved.')); await load(); }}>{pick('حفظ الرفيق', 'Save partner')}</button>
+    <label className="form-field"><span>{pick('اختر الرفيق', 'Choose a partner')}</span><select value={selectedCompanion} onChange={(e) => setCompanionId(e.target.value)}>{(data?.classmates || []).map((row: any) => <option key={row.id} value={row.id}>{row.name}</option>)}</select></label>
+    <button className="btn btn-primary" onClick={async () => { await api('/api/companions', { method: 'POST', body: JSON.stringify({ companionId: selectedCompanion }) }); setMessage(pick('تم حفظ رفيق التسميع.', 'Recitation partner saved.')); await load(); }}>{pick('حفظ الرفيق', 'Save partner')}</button>
   </section>;
 }
 
@@ -60,9 +58,8 @@ function StudentDiscipline() {
   const { pick } = useLocale();
   const [reason, setReason] = useState('');
   const [date, setDate] = useState('');
-  const [warnings, setWarnings] = useState<any[]>([]);
-  async function load() { const result = await api<{ warnings: any[] }>('/api/discipline'); setWarnings(result.warnings); }
-  useEffect(() => { load().catch(() => undefined); }, []);
+  const { data } = useLiveQuery<{ warnings: any[] }>('/api/discipline');
+  const warnings = data?.warnings || [];
   return <>
     <section className="panel">
       <label className="form-field"><span>{pick('تاريخ الحلقة', 'Circle date')}</span><input type="date" value={date} onChange={(e) => setDate(e.target.value)} /></label>
@@ -86,14 +83,12 @@ function StudentSupport() {
 
 function StudentSettings() {
   const { pick } = useLocale();
-  const [data, setData] = useState<any>(null);
-  useEffect(() => { api('/api/students/me').then(setData).catch(() => undefined); }, []);
+  const { data } = useLiveQuery<any>('/api/students/me');
   return <section className="panel"><div className="list-row"><div className="list-copy"><strong>{pick('رقم الطالب', 'Student number')}</strong><small>{data?.student?.code}</small></div></div><div className="list-row"><div className="list-copy"><strong>{pick('رمز الربط لولي الأمر', 'Parent link PIN')}</strong><small>{data?.student?.linkPin}</small></div></div></section>;
 }
 
 function StudentPlan() {
   const { pick } = useLocale();
-  const [data, setData] = useState<any>(null);
-  useEffect(() => { api('/api/students/me').then(setData).catch(() => undefined); }, []);
+  const { data } = useLiveQuery<any>('/api/students/me');
   return <section className="panel"><div className="list-row"><div className="list-copy"><strong>{pick('الحفظ الجديد', 'New memorisation')}</strong><small>{data?.plan?.newTarget || pick('لا توجد خطة', 'No plan')}</small></div></div><div className="list-row"><div className="list-copy"><strong>{pick('المراجعة', 'Review')}</strong><small>{data?.plan?.revisionTarget || '—'}</small></div></div></section>;
 }

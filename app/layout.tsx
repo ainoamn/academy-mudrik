@@ -1,12 +1,19 @@
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import Script from 'next/script';
 import { BhdAccountIsolation } from '@/components/bhd/BhdAccountIsolation';
 import { LocaleProvider } from '@/components/locale-provider';
 import { AssistantWidget } from '@/components/assistant-widget';
+import { LiveProvider } from '@/components/live-provider';
 import { localeDir } from '@/lib/i18n/locale';
 import { getRequestLocale } from '@/lib/i18n/server';
 import { translate } from '@/lib/i18n/messages';
 import './globals.css';
+
+export const viewport: Viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  viewportFit: 'cover',
+};
 
 export async function generateMetadata(): Promise<Metadata> {
   const locale = await getRequestLocale();
@@ -16,9 +23,9 @@ export async function generateMetadata(): Promise<Metadata> {
       ? 'An Omani platform for teaching the Quran, managing circles, and following the student learning journey.'
       : 'منصة عُمانية متكاملة لتعليم القرآن الكريم وإدارة الحلقات ومتابعة رحلة الطالب التعليمية.',
     applicationName: translate(locale, 'academy'),
-    icons: { icon: '/brand/app-icon.png?v=mudrik', apple: '/brand/app-icon.png?v=mudrik' },
+    icons: { icon: '/brand/app-icon.png?v=madrak', apple: '/brand/app-icon.png?v=madrak' },
     keywords: locale === 'en'
-      ? ['Academy Mudrik', 'Quran', 'memorisation', 'Oman', 'circles']
+      ? ['Madrak Academy', 'Quran', 'memorisation', 'Oman', 'circles']
       : ['أكاديمية مدرك', 'القرآن الكريم', 'تحفيظ القرآن', 'سلطنة عُمان', 'الحلقات القرآنية'],
   };
 }
@@ -32,9 +39,11 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
       </head>
       <body>
         <LocaleProvider locale={locale}>
-          <BhdAccountIsolation />
-          {children}
-          <AssistantWidget />
+          <LiveProvider>
+            <BhdAccountIsolation />
+            {children}
+            <AssistantWidget />
+          </LiveProvider>
         </LocaleProvider>
         <Script src="https://id.bhd-om.com/bhd-identity.js" strategy="afterInteractive" />
         <Script src="https://id.bhd-om.com/bhd-launcher.js" strategy="afterInteractive" />

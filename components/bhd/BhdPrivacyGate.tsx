@@ -15,6 +15,7 @@ import {
   readActiveAu,
   setActiveAu,
 } from "@/lib/identity/window-session";
+import { fetchAuthMe } from "@/lib/auth-me";
 import { useEffect, useState } from "react";
 
 export function BhdPrivacyGate() {
@@ -23,9 +24,8 @@ export function BhdPrivacyGate() {
 
   useEffect(() => {
     let live = true;
-    void fetch("/api/auth/me", { cache: "no-store", credentials: "include" })
-      .then((response) => (response.ok ? response.json() : null))
-      .then((payload: { user?: { id?: string; email?: string } | null } | null) => {
+    void fetchAuthMe()
+      .then((payload) => {
         if (!live || !payload?.user) return;
         if (payload.user.id) setProductSub(payload.user.id);
         if (payload.user.email) setProductEmail(payload.user.email);

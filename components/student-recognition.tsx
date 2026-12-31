@@ -1,16 +1,14 @@
 'use client';
 
-import { useEffect, useState } from 'react';
 import { DashboardShell } from './dashboard-shell';
 import { Award, Crown, Star, Trophy } from 'lucide-react';
 import { RewardPreview } from './academy-programs';
-import { api } from '@/lib/api-client';
+import { useLiveQuery } from '@/lib/use-live-query';
 import { useLocale } from './locale-provider';
 
 export function StudentRecognition() {
   const { pick } = useLocale();
-  const [data, setData] = useState<{ student: { name: string }; points: number; rewards: { id: string; title: string; kind: string; points: number }[]; certificates?: { id: string; title: string; certificateNo: string; verificationCode: string; issuedAt: string | null }[] } | null>(null);
-  useEffect(() => { api<typeof data>('/api/students/me').then(setData).catch(() => undefined); }, []);
+  const { data } = useLiveQuery<{ student: { name: string }; points: number; rewards: { id: string; title: string; kind: string; points: number }[]; certificates?: { id: string; title: string; certificateNo: string; verificationCode: string; issuedAt: string | null }[] }>('/api/students/me');
   const rewards = data?.rewards ?? [];
   const certificates = data?.certificates ?? [];
   return <DashboardShell role="student" activePath="/student/achievements" title={pick('إنجازاتي وشهاداتي', 'My achievements and certificates')} subtitle={pick('تابع النقاط والأوسمة والشهادات القابلة للتحقق.', 'Follow points, medals, and certificates that can be verified.')} userName={data?.student.name || pick('الطالب', 'Student')}>

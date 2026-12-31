@@ -1,10 +1,9 @@
 'use client';
 
-import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { BookOpen, CalendarDays, Users, Video, UserRound, ClipboardCheck, AlertTriangle } from 'lucide-react';
 import { DashboardShell } from './dashboard-shell';
-import { api } from '@/lib/api-client';
+import { useLiveQuery } from '@/lib/use-live-query';
 import { formatPortion } from '@/lib/surahs';
 import { formatSchedule } from '@/lib/muscat';
 import { useLocale } from './locale-provider';
@@ -22,9 +21,7 @@ type StudentMe = {
 export function StudentGroups() {
   const { locale, pick } = useLocale();
   const en = locale === 'en';
-  const [data, setData] = useState<StudentMe | null>(null);
-  const [error, setError] = useState('');
-  useEffect(() => { api<StudentMe>('/api/students/me').then(setData).catch((err) => setError(err.message)); }, []);
+  const { data, error } = useLiveQuery<StudentMe>('/api/students/me');
   const groups = data?.groups ?? [];
   const firstRoom = groups[0]?.group.videoRooms[0]?.roomCode;
   const pendingHomework = (data?.homework || []).filter((row) => row.status === 'ASSIGNED' || row.status === 'LATE');

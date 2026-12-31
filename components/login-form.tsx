@@ -48,7 +48,7 @@ export function LoginForm() {
     </aside>
     <main className="auth-main">
       <form className="auth-card" onSubmit={submit}>
-        <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:22,gap:10}}><Brand /><div style={{display:'flex',gap:8,alignItems:'center'}}><LanguageSwitcher /><Link href="/" className="text-link">{t('home')}</Link></div></div>
+        <div className="auth-card-bar"><Brand /><div className="form-page-actions"><LanguageSwitcher /><Link href="/" className="text-link">{t('home')}</Link></div></div>
         <h2>{t('loginTitle')}</h2><p>{t('loginHint')}</p>
         <a className="btn btn-primary btn-block" href="/api/auth/bhd/start">{t('loginBhd')}</a>
         <label className="form-field"><span>{t('identifier')}</span><input value={identifier} onChange={(e)=>setIdentifier(e.target.value)} placeholder={t('identifierPh')} autoComplete="username" /></label>

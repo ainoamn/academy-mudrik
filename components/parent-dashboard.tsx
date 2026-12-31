@@ -1,10 +1,9 @@
 'use client';
 
-import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { Users, CalendarCheck, BookOpen, AlertTriangle } from 'lucide-react';
 import { DashboardShell } from './dashboard-shell';
-import { api } from '@/lib/api-client';
+import { useLiveQuery } from '@/lib/use-live-query';
 import { useLocale } from './locale-provider';
 
 type ParentDash = {
@@ -16,9 +15,7 @@ type ParentDash = {
 export function ParentDashboard() {
   const { locale, pick } = useLocale();
   const en = locale === 'en';
-  const [data, setData] = useState<ParentDash | null>(null);
-  const [error, setError] = useState('');
-  useEffect(() => { api<ParentDash>('/api/dashboard').then(setData).catch((err) => setError(err.message)); }, []);
+  const { data, error } = useLiveQuery<ParentDash>('/api/dashboard');
   return <DashboardShell role="parent" activePath="/parent" title={en ? 'Parent dashboard' : 'لوحة ولي الأمر'} subtitle={en ? 'Follow your children’s wird, attendance, circles, and warnings in one place.' : 'تابع ورد أبنائك وحضورهم وحلقاتهم وإنذاراتهم من مكان واحد.'} userName={data?.name || (en ? 'Parent' : 'ولي الأمر')}>
     {error && <div className="form-message">{error}</div>}
     <div className="metrics-grid">

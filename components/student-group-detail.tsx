@@ -1,9 +1,8 @@
 'use client';
 
-import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { DashboardShell } from './dashboard-shell';
-import { api } from '@/lib/api-client';
+import { useLiveQuery } from '@/lib/use-live-query';
 import { formatPortion } from '@/lib/surahs';
 import { formatSchedule } from '@/lib/muscat';
 import { useLocale } from './locale-provider';
@@ -12,9 +11,7 @@ import { attendanceLabel, homeworkLabel } from '@/lib/i18n/labels';
 export function StudentGroupDetail({ groupId }: { groupId: string }) {
   const { locale, pick } = useLocale();
   const en = locale === 'en';
-  const [data, setData] = useState<any>(null);
-  const [error, setError] = useState('');
-  useEffect(() => { api(`/api/groups/${groupId}`).then(setData).catch((err) => setError(err.message)); }, [groupId]);
+  const { data, error } = useLiveQuery<any>(`/api/groups/${groupId}`);
   const group = data?.group;
   const room = group?.videoRooms?.[0]?.roomCode;
   return <DashboardShell role="student" activePath="/student/my-groups" title={group?.name || pick('تفاصيل الحلقة', 'Circle details')} subtitle={pick('التسميع والواجبات والحضور والمواعيد داخل الحلقة.', 'Recitation, homework, attendance, and times inside the circle.')} userName={pick('الطالب', 'Student')}>

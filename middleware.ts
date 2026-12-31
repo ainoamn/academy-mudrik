@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 
-const PROTECTED = ['/student', '/parent', '/teacher', '/admin', '/classroom'];
+const PROTECTED = ['/student', '/parent', '/teacher', '/admin', '/ADMIN', '/classroom'];
 
 export function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
@@ -17,5 +17,5 @@ export function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ['/student/:path*', '/parent/:path*', '/teacher/:path*', '/admin/:path*', '/classroom/:path*'],
+  matcher: ['/student/:path*', '/parent/:path*', '/teacher/:path*', '/admin/:path*', '/ADMIN', '/ADMIN/:path*', '/classroom/:path*'],
 };

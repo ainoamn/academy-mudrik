@@ -2,17 +2,21 @@
 
 import Link from 'next/link';
 import { useLocale } from './locale-provider';
-import { LogoMark } from './logo-mark';
 
 export function Brand({ light = false }: { light?: boolean }) {
   const { t } = useLocale();
+  const src = light
+    ? '/brand/logo-lockup-reverse.png?v=lockup'
+    : '/brand/logo-lockup.png?v=lockup';
   return (
-    <Link href="/" className="brand" aria-label={t('homeAria')}>
-      <span className="brand-mark"><LogoMark title={t('academy')} /></span>
-      <span className="brand-copy">
-        <strong style={light ? { color: '#fff' } : undefined}>{t('academy')}</strong>
-        <small>{t('tagline')}</small>
-      </span>
+    <Link href="/" className={`brand${light ? ' brand-light' : ''}`} aria-label={t('homeAria')}>
+      <img
+        className="brand-lockup"
+        src={src}
+        alt="أكاديمية مدرك | Madrak Academy"
+        width={867}
+        height={234}
+      />
     </Link>
   );
 }

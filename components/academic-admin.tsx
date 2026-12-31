@@ -1,30 +1,24 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { DashboardShell } from './dashboard-shell';
 import { BookOpen, Plus, Layers3 } from 'lucide-react';
 import { api } from '@/lib/api-client';
+import { useLiveQuery } from '@/lib/use-live-query';
 import { useLocale } from './locale-provider';
 
 export function AcademicCatalogAdmin() {
   const { pick } = useLocale();
   const [tab, setTab] = useState<'levels' | 'courses'>('levels');
-  const [levels, setLevels] = useState<{ id: string; code: string; name: string; status: string; requiresAssessment: boolean }[]>([]);
-  const [courses, setCourses] = useState<{ id: string; code: string; title: string; feeType: string; price: string; status: string }[]>([]);
+  const levelQuery = useLiveQuery<{ levels: { id: string; code: string; name: string; status: string; requiresAssessment: boolean }[] }>('/api/levels');
+  const courseQuery = useLiveQuery<{ courses: { id: string; code: string; title: string; feeType: string; price: string; status: string }[] }>('/api/courses');
+  const levels = levelQuery.data?.levels || [];
+  const courses = (courseQuery.data?.courses || []).map((c) => ({ ...c, price: String(c.price) }));
   const [newName, setNewName] = useState('');
   const [newPrice, setNewPrice] = useState('0.000');
   const [feeType, setFeeType] = useState('FREE');
   const [notice, setNotice] = useState('');
-
-  async function load() {
-    const [levelRes, courseRes] = await Promise.all([
-      api<{ levels: typeof levels }>('/api/levels'),
-      api<{ courses: typeof courses }>('/api/courses'),
-    ]);
-    setLevels(levelRes.levels);
-    setCourses(courseRes.courses.map((c) => ({ ...c, price: String(c.price) })));
-  }
-  useEffect(() => { load().catch((err) => setNotice(err.message)); }, []);
+  async function load() { await Promise.all([levelQuery.load(), courseQuery.load()]); }
 
   async function addLevel() {
     if (!newName.trim()) return;

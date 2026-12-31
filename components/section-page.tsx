@@ -1,52 +1,27 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { DashboardShell } from './dashboard-shell';
 import { api } from '@/lib/api-client';
+import { useLiveQuery } from '@/lib/use-live-query';
 import { useLocale } from './locale-provider';
 
 type Role = 'parent' | 'student' | 'teacher' | 'admin';
 
 export function SectionPage({ role, section }: { role: Role; section: string }) {
   const { pick } = useLocale();
-  const [rows, setRows] = useState<string[]>([]);
-  const [error, setError] = useState('');
-  const [name, setName] = useState('');
+  const me = useLiveQuery<{ plan: { newTarget: string | null; revisionTarget: string | null } | null; student: { name: string } }>(role === 'student' ? '/api/students/me' : null);
   const [childName, setChildName] = useState('');
-
-  useEffect(() => {
-    async function load() {
-      if (role === 'parent' && section === 'children') {
-        const result = await api<{ children: { student: { user: { fullName: string }; currentLevel?: { name: string } | null } }[] }>('/api/parent/children');
-        setRows(result.children.map((c) => `${c.student.user.fullName} · ${c.student.currentLevel?.name || pick('بدون مستوى معتمد', 'No approved level')}`));
-      } else if (role === 'teacher' && (section === 'groups' || section === 'attendance')) {
-        const result = await api<{ groups: { name: string; enrollments: unknown[] }[] }>('/api/groups');
-        setRows(result.groups.map((g) => `${g.name} · ${g.enrollments.length} ${pick('طلاب', 'students')}`));
-      } else if (role === 'teacher' && section === 'evaluations') {
-        const result = await api<{ records: { surahNumber: number; student: { user: { fullName: string } } }[] }>('/api/assessments');
-        setRows(result.records.map((r) => `${r.student.user.fullName} · ${pick('سورة', 'Surah')} ${r.surahNumber}`));
-      } else if (role === 'admin' && section === 'users') {
-        const result = await api<{ users: { fullName: string; role: string; status: string }[] }>('/api/users');
-        setRows(result.users.map((u) => `${u.fullName} · ${u.role} · ${u.status}`));
-      } else if (role === 'student' && section === 'plan') {
-        const result = await api<{ plan: { newTarget: string | null; revisionTarget: string | null } | null; student: { name: string } }>('/api/students/me');
-        setName(result.student.name);
-        setRows([result.plan?.newTarget || pick('لا توجد خطة حفظ', 'No memorisation plan'), result.plan?.revisionTarget || pick('لا توجد خطة مراجعة', 'No review plan')]);
-      } else if (role === 'parent' && (section === 'schedule' || section === 'reports')) {
-        const result = await api<{ children: { name: string; groups: string[] }[] }>('/api/dashboard');
-        setRows(result.children.map((c) => `${c.name}: ${c.groups.join(pick('، ', ', ')) || pick('لا توجد حلقات', 'No circles')}`));
-      } else {
-        setRows([pick('لا توجد سجلات إضافية في هذه الشاشة حالياً.', 'No extra records on this screen yet.')]);
-      }
-    }
-    load().catch((err) => setError(err.message));
-  }, [role, section, pick]);
+  const name = me.data?.student.name || '';
+  const error = me.error;
+  const rows = role === 'student'
+    ? [me.data?.plan?.newTarget || pick('لا توجد خطة حفظ', 'No memorisation plan'), me.data?.plan?.revisionTarget || pick('لا توجد خطة مراجعة', 'No review plan')]
+    : [pick('لا توجد سجلات إضافية في هذه الشاشة حالياً.', 'No extra records on this screen yet.')];
 
   async function addChild() {
     await api('/api/parent/children', { method: 'POST', body: JSON.stringify({ fullName: childName, consent: true }) });
     setChildName('');
-    const result = await api<{ children: { student: { user: { fullName: string } } }[] }>('/api/parent/children');
-    setRows(result.children.map((c) => c.student.user.fullName));
+    await me.load();
   }
 
   const titles: Record<string, string> = {
